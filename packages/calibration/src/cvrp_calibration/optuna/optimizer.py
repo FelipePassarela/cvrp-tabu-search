@@ -8,8 +8,8 @@ from optuna.trial import Trial
 
 from cvrp_core.search.tabu import TabuSearchConfig
 
-from .calibration_result import CalibrationResult
-from .optuna_param_sampler import OptunaParamSampler
+from ..calibration_result import CalibrationResult
+from .param_sampler import OptunaParamSampler
 
 
 @dataclass(frozen=True)

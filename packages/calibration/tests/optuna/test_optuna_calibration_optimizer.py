@@ -1,8 +1,8 @@
 from optuna.distributions import IntDistribution
 
 from cvrp_calibration.calibration_result import CalibrationResult
-from cvrp_calibration.optuna_calibration_optimizer import OptunaCalibrationOptimizer
-from cvrp_calibration.optuna_param_sampler import OptunaParamSampler
+from cvrp_calibration.optuna.optimizer import OptunaCalibrationOptimizer
+from cvrp_calibration.optuna.param_sampler import OptunaParamSampler
 from cvrp_core.search.tabu import TabuSearchConfig
 
 

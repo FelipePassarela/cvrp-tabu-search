@@ -2,8 +2,8 @@ import pytest
 import typer
 from typer.testing import CliRunner
 
-from cvrp_calibration.args import build_sampler
 from cvrp_calibration.cli import app
+from cvrp_calibration.cli.args import build_sampler
 
 
 @pytest.mark.parametrize(

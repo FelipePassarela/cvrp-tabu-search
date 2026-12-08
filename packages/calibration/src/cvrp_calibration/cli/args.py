@@ -5,7 +5,7 @@ import typer
 from optuna.distributions import IntDistribution
 from pydantic import ValidationError
 
-from .optuna_param_sampler import OptunaParamSampler
+from ..optuna.param_sampler import OptunaParamSampler
 
 InstancePath = Annotated[
     Path,

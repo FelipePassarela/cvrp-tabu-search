@@ -6,6 +6,9 @@ from optuna import logging as optuna_logging
 from cvrp_core.search.instance import Instance
 from cvrp_core.search.instance_factory import load_instance
 
+from ..calibration import Calibration
+from ..calibration_result import CalibrationResult
+from ..optuna.optimizer import OptunaCalibrationOptimizer
 from .args import (
     InstancePath,
     IterationRange,
@@ -16,9 +19,6 @@ from .args import (
     TrialBudget,
     build_sampler,
 )
-from .calibration import Calibration
-from .calibration_result import CalibrationResult
-from .optuna_calibration_optimizer import OptunaCalibrationOptimizer
 from .presenter import print_calibration_result
 
 app = typer.Typer(add_completion=False)

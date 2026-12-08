@@ -5,7 +5,7 @@ import pytest
 from optuna.distributions import IntDistribution
 from pydantic import ValidationError
 
-from cvrp_calibration.optuna_param_sampler import OptunaParamSampler
+from cvrp_calibration.optuna.param_sampler import OptunaParamSampler
 from cvrp_core.search.stop_criteria import IterationStop, StagnationStop
 from cvrp_core.search.tabu import TabuSearchConfig, TabuTenure
 

@@ -5,7 +5,7 @@ from pathlib import Path
 from cvrp_core.search.stop_criteria import StagnationStop
 from cvrp_core.search.tabu import TabuSearchConfig
 
-from .calibration_result import CalibrationResult
+from ..calibration_result import CalibrationResult
 
 
 def print_calibration_result(

@@ -3,7 +3,7 @@ from pathlib import Path
 import pytest
 
 from cvrp_calibration.calibration_result import CalibrationResult
-from cvrp_calibration.presenter import print_calibration_result
+from cvrp_calibration.cli.presenter import print_calibration_result
 from cvrp_core.search.stop_criteria import IterationStop, StagnationStop
 from cvrp_core.search.tabu import TabuSearchConfig, TabuTenure
 
