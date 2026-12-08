@@ -1,0 +1,27 @@
+@startuml
+class Calibration {
+    n_trials: int
+    run(instance: Instance, seed: int): CalibrationResult
+}
+interface CalibrationOptimizer {
+    minimize(evaluate, n_trials: int, seed: int): CalibrationResult
+}
+class TabuSearchConfig {
+    iteration_stop: IterationStop
+    tenure: TabuTenure
+    stop_criteria: tuple[StopCriterion, ...]
+}
+class Instance
+class TabuSearch
+
+class CalibrationResult {
+    mean_gap: float
+}
+
+Calibration --> CalibrationOptimizer : delega a otimização
+TabuSearch --> TabuSearchConfig : usa
+Calibration ..> Instance : avalia em
+Calibration ..> TabuSearch : executa com cada\nconfiguração
+Calibration ..> CalibrationResult : retorna
+CalibrationResult --> TabuSearchConfig : best_config
+@enduml
