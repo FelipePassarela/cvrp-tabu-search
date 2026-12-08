@@ -6,14 +6,13 @@ from pydantic.dataclasses import dataclass as validated_dataclass
 from cvrp_core.search.stop_criteria import IterationStop, StagnationStop
 from cvrp_core.search.tabu import TabuSearchConfig, TabuTenure
 
-from .param_sampler import ParamSampler
 
-
-@validated_dataclass(frozen=True, config=ConfigDict(arbitrary_types_allowed=True))
-class OptunaParamSampler(ParamSampler):
+@validated_dataclass(
+    frozen=True, kw_only=True, config=ConfigDict(arbitrary_types_allowed=True)
+)
+class OptunaParamSampler:
     """Sample the tabu search parameters for an Optuna trial."""
 
-    trial: Trial | FrozenTrial
     max_iterations: IntDistribution
     stagnation_limit: IntDistribution
     tabu_tenure_min: IntDistribution
@@ -29,27 +28,30 @@ class OptunaParamSampler(ParamSampler):
         if self.tabu_tenure_min.high > self.tabu_tenure_max.high:
             raise ValueError("Every tabu tenure minimum must have a feasible maximum.")
 
-    def sample(self) -> TabuSearchConfig:
+    def sample(self, trial: Trial | FrozenTrial) -> TabuSearchConfig:
         """Suggest parameters for a trial or recover them from a completed trial."""
-        max_iterations = self._suggest_int("max_iterations", self.max_iterations)
-        stagnation_limit = self._suggest_int("stagnation_limit", self.stagnation_limit)
+        max_iterations = self._suggest_int(trial, "max_iterations", self.max_iterations)
+        stagnation_limit = self._suggest_int(
+            trial, "stagnation_limit", self.stagnation_limit
+        )
         iteration_stop = IterationStop(max_iterations=max_iterations)
         stagnation_stop = StagnationStop(stagnation_limit=stagnation_limit)
         return TabuSearchConfig(
             iteration_stop=iteration_stop,
-            tenure=self._sample_tenure(),
+            tenure=self._sample_tenure(trial),
             stop_criteria=(stagnation_stop,),
         )
 
-    def _sample_tenure(self) -> TabuTenure:
-        minimum = self._suggest_int("tabu_tenure_min", self.tabu_tenure_min)
+    def _sample_tenure(self, trial: Trial | FrozenTrial) -> TabuTenure:
+        minimum = self._suggest_int(trial, "tabu_tenure_min", self.tabu_tenure_min)
         maximum = self._suggest_int(
-            "tabu_tenure_max", self.tabu_tenure_max, lower_bound=minimum
+            trial, "tabu_tenure_max", self.tabu_tenure_max, lower_bound=minimum
         )
         return TabuTenure(minimum=minimum, maximum=maximum)
 
+    @staticmethod
     def _suggest_int(
-        self,
+        trial: Trial | FrozenTrial,
         name: str,
         distribution: IntDistribution,
         *,
@@ -62,6 +64,6 @@ class OptunaParamSampler(ParamSampler):
             steps = (offset + distribution.step - 1) // distribution.step
             low += steps * distribution.step
 
-        return self.trial.suggest_int(
+        return trial.suggest_int(
             name, low, distribution.high, step=distribution.step, log=distribution.log
         )

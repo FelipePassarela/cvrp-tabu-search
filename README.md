@@ -28,13 +28,19 @@ Use `--tabu-tenure-min` e `--tabu-tenure-max` para configurar o intervalo inclus
 
 O comando `cvrp` continua disponível como alias. Também é possível executar a CLI com `uv run --locked --package cvrp-search python -m cvrp_search`.
 
+## Calibração em Python
+
+Depois de instalar os pacotes do workspace, carregue uma instância `.vrp` com custo de referência. Defina o número de tentativas e as faixas dos hiperparâmetros. Para fixar um hiperparâmetro, use o mesmo valor nos dois limites da faixa.
+
+Execute a calibração pela API Python com `calibration.run(instance, seed=...)`, informando uma semente para todas as tentativas. O resultado contém a configuração vencedora e seu gap em relação ao custo de referência.
+
 ## Desenvolvimento
 
 Os pacotes têm metadados próprios e compartilham o `uv.lock` da raiz.
 
 - [`cvrp-core`](packages/core/) contém os modelos de domínio e as classes de busca, incluindo a representação de instâncias e soluções, os movimentos de vizinhança e a busca tabu.
 - [`cvrp-search`](packages/search/) contém a CLI, que carrega a instância, executa a busca de `cvrp-core` e exibe o resultado.
-- [`cvrp-calibration`](packages/calibration/) define o protocolo `ParamSampler`, cujo método `sample()` produz a `TabuSearchConfig` usada em `TabuSearch(config)`. `OptunaParamSampler` implementa o protocolo e usa `IntDistribution` para configurar as faixas. Use limites iguais para manter um parâmetro fixo.
+- [`cvrp-calibration`](packages/calibration/) define o protocolo `CalibrationOptimizer` para a estratégia de otimização. O adaptador Optuna usa `OptunaParamSampler.sample(trial)` para converter cada trial em uma `TabuSearchConfig`. Use limites iguais nas faixas `IntDistribution` para manter um parâmetro fixo.
 
 Os testes ficam em [`packages/core/tests/`](packages/core/tests/), [`packages/search/tests/`](packages/search/tests/) e [`packages/calibration/tests/`](packages/calibration/tests/).
 

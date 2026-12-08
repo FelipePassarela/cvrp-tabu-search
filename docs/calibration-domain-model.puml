@@ -1,7 +1,10 @@
 @startuml
-class Calibration
-interface ParamSampler {
-    sample(): TabuSearchConfig
+class Calibration {
+    n_trials: int
+    run(instance: Instance, seed: int): CalibrationResult
+}
+interface CalibrationOptimizer {
+    minimize(evaluate, n_trials: int, seed: int): CalibrationResult
 }
 class TabuSearchConfig {
     iteration_stop: IterationStop
@@ -15,11 +18,10 @@ class CalibrationResult {
     mean_gap: float
 }
 
-Calibration --> ParamSampler : amostra
-ParamSampler ..> TabuSearchConfig : retorna
+Calibration --> CalibrationOptimizer : delega a otimização
 TabuSearch --> TabuSearchConfig : usa
-Calibration --> Instance : avalia em
+Calibration ..> Instance : avalia em
 Calibration ..> TabuSearch : executa com cada\nconfiguração
 Calibration ..> CalibrationResult : retorna
-CalibrationResult --> TabuSearchConfig : configuração vencedora
+CalibrationResult --> TabuSearchConfig : best_config
 @enduml

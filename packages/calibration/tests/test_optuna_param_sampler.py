@@ -20,14 +20,13 @@ def test_sample_preserves_the_grid_of_feasible_tabu_maxima(
     study.enqueue_trial({"tabu_tenure_min": tenure_minimum})
     trial = study.ask()
     sampler = OptunaParamSampler(
-        trial=trial,
         max_iterations=IntDistribution(20, 100, log=True),
         stagnation_limit=IntDistribution(10, 10),
         tabu_tenure_min=IntDistribution(2, 9),
         tabu_tenure_max=IntDistribution(3, 9, step=2),
     )
 
-    config = sampler.sample()
+    config = sampler.sample(trial)
     study.tell(trial, 0.0)
 
     assert trial.distributions["max_iterations"] == sampler.max_iterations
@@ -37,22 +36,20 @@ def test_sample_preserves_the_grid_of_feasible_tabu_maxima(
     tenure = config.tenure
     assert tenure.minimum == tenure_minimum
     assert tenure.maximum in range(first_allowed_maximum, 10, 2)
-    completed_sampler = replace(sampler, trial=study.best_trial)
-    assert completed_sampler.sample() == config
+    assert sampler.sample(study.best_trial) == config
 
 
 def test_sample_fixed_values_configures_search_with_tabu_disabled() -> None:
     study = optuna.create_study()
     trial = study.ask()
     sampler = OptunaParamSampler(
-        trial=trial,
         max_iterations=IntDistribution(0, 0),
         stagnation_limit=IntDistribution(10, 10),
         tabu_tenure_min=IntDistribution(0, 0),
         tabu_tenure_max=IntDistribution(0, 0),
     )
 
-    config = sampler.sample()
+    config = sampler.sample(trial)
     study.tell(trial, 0.0)
 
     assert config == TabuSearchConfig(
@@ -76,7 +73,6 @@ def test_invalid_distributions_are_rejected_before_sampling(
     field: str, low: int, high: int, message: str
 ) -> None:
     sampler = OptunaParamSampler(
-        trial=optuna.create_study().ask(),
         max_iterations=IntDistribution(20, 100),
         stagnation_limit=IntDistribution(5, 20),
         tabu_tenure_min=IntDistribution(1, 5),
