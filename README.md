@@ -28,11 +28,16 @@ Use `--tabu-tenure-min` e `--tabu-tenure-max` para configurar o intervalo inclus
 
 O comando `cvrp` continua disponível como alias. Também é possível executar a CLI com `uv run --locked --package cvrp-search python -m cvrp_search`.
 
-## Calibração em Python
+## Calibração
 
-Depois de instalar os pacotes do workspace, carregue uma instância `.vrp` com custo de referência. Defina o número de tentativas e as faixas dos hiperparâmetros. Para fixar um hiperparâmetro, use o mesmo valor nos dois limites da faixa.
+```sh
+uv run --locked --package cvrp-calibration cvrp-calibration --help
+uv run --locked --package cvrp-calibration cvrp-calibration benchmarks/general/A-n33-k5.vrp --seed 7 --trials 3 --max-iterations 10 20 --stagnation-limit 5 10 --tabu-tenure-min 1 4 --tabu-tenure-max 4 8
+```
 
-Execute a calibração pela API Python com `calibration.run(instance, seed=...)`, informando uma semente para todas as tentativas. O resultado contém a configuração vencedora e seu gap em relação ao custo de referência.
+Informe uma instância `.vrp` com custo de referência, uma semente, o número de tentativas e as faixas dos hiperparâmetros. Cada faixa recebe dois limites inclusivos. Para fixar um hiperparâmetro, repita o mesmo valor nos dois limites.
+
+O comando usa a mesma instância e semente em todas as tentativas. A saída mostra a configuração vencedora no formato de opções de `cvrp-search` e seu gap percentual. Também é possível usar `uv run --locked --package cvrp-calibration python -m cvrp_calibration` com os mesmos argumentos.
 
 ## Desenvolvimento
 
