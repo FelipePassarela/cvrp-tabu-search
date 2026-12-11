@@ -46,8 +46,9 @@ Os pacotes têm metadados próprios e compartilham o `uv.lock` da raiz.
 - [`cvrp-core`](packages/core/) contém os modelos de domínio e as classes de busca, incluindo a representação de instâncias e soluções, os movimentos de vizinhança e a busca tabu.
 - [`cvrp-search`](packages/search/) contém a CLI, que carrega a instância, executa a busca de `cvrp-core` e exibe o resultado.
 - [`cvrp-calibration`](packages/calibration/) define o protocolo `CalibrationOptimizer` para a estratégia de otimização. O adaptador Optuna usa `OptunaParamSampler.sample(trial)` para converter cada trial em uma `TabuSearchConfig`. Use limites iguais nas faixas `IntDistribution` para manter um parâmetro fixo.
+- [`cvrp-ttt`](packages/ttt/) é o pacote para experimentos de tempo até atingir o alvo (Time-to-Target).
 
-Os testes ficam em [`packages/core/tests/`](packages/core/tests/), [`packages/search/tests/`](packages/search/tests/) e [`packages/calibration/tests/`](packages/calibration/tests/).
+Os testes de cada pacote ficam em `packages/<pacote>/tests/`.
 
 Execute os testes com pytest. Use Ruff para lint e formatação e ty para checagem de tipos.
 
