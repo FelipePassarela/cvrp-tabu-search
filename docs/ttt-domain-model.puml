@@ -1,4 +1,8 @@
 @startuml
+class TimeToTargetExperiment {
+    +run(instance: Instance): ExperimentResult
+}
+
 class ExperimentConfig {
     +n_runs: int
     +base_seed: int
@@ -70,6 +74,10 @@ package cvrp_core {
     StopCriterion ..> SearchProgress : consulta
 }
 
+TimeToTargetExperiment --> "1" ExperimentConfig : config
+TimeToTargetExperiment ..> Instance : recebe uma por experimento
+TimeToTargetExperiment ..> TimeToTargetRun : executa uma vez por semente
+TimeToTargetExperiment ..> ExperimentResult : retorna
 ExperimentConfig --> "1" TabuTenure : tenure
 ExperimentResult --> "1" ExperimentConfig : config
 ExperimentResult --> "1" Instance : instance
