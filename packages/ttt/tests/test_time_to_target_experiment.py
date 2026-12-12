@@ -45,6 +45,23 @@ def test_seed_order_and_per_run_budget_survive_timeout(search_clock: Mock) -> No
     )
 
 
+def test_notifies_each_completion_before_starting_the_next_run(
+    search_clock: Mock,
+) -> None:
+    config = ExperimentConfig(
+        tenure=TabuTenure(1, 1), n_runs=2, base_seed=42, time_limit_seconds=5
+    )
+    search_clock.side_effect = [10, 11, 12, 20, 26]
+    observations: list[tuple[RunResult, int]] = []
+
+    def record(run: RunResult) -> None:
+        observations.append((run, search_clock.call_count))
+
+    result = TimeToTargetExperiment(config).run(_instance(), on_run_completed=record)
+
+    assert observations == [(result.runs[0], 3), (result.runs[1], 5)]
+
+
 def test_reusing_experiment_starts_with_the_same_seeds_and_fresh_results(
     search_clock: Mock,
 ) -> None:
