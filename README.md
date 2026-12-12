@@ -76,89 +76,87 @@ O [guia de arquitetura](docs/architecture.md) mostra como cada aplicação confi
 
 ## 🚀 Instalação
 
-Na raiz do repositório, use o [uv](https://docs.astral.sh/uv/getting-started/installation/) para criar o ambiente com Python 3.12 e instalar os pacotes do workspace.
+Instale o [uv](https://docs.astral.sh/uv/getting-started/installation/) e execute os comandos na raiz do repositório. O projeto usa [Python 3.12](.python-version). Os exemplos foram testados com uv 0.8.18, a mesma versão usada no [GitHub Actions](.github/workflows/import-linter.yml).
 
 ```sh
 uv sync --locked --all-packages
 ```
 
+O comando prepara o ambiente `.venv` com os quatro pacotes e as versões do [`uv.lock`](uv.lock). Use `uv run` para executar os exemplos sem ativar o ambiente manualmente.
+
 ## 🔎 Execução
 
+Para a primeira busca, use a instância incluída no pacote e fixe a semente para reproduzir os sorteios da duração tabu.
+
 ```sh
-uv run --locked --package cvrp-search cvrp-search --help
-uv run --locked --package cvrp-search cvrp-search
+uv run --locked --package cvrp-search cvrp-search --seed 1
+```
+
+Com os demais parâmetros nos valores padrão, a busca em `A-n32-k5.vrp` produziu a seguinte saída.
+
+```text
+Best cost: 915 | Optimal cost: 784 | Gap: 131 (16.71%)
+Completed iterations: 58
+Route #1: 21 6 26 11 16 30 28
+Route #2: 13 2 14 8 17 27
+Route #3: 20 18 3 29 19 10 23
+Route #4: 7 9 12 5 24 4 32 22 31
+Route #5: 25 15
+```
+
+Cada linha de rota lista os clientes na ordem de visita. O veículo sai do depósito e volta a ele após o último cliente. O custo ficou 131 unidades acima do ótimo, um *gap* de 16,71%. Quando a instância não informa um custo de referência, a CLI exibe `N/A` para o ótimo e o gap.
+
+| Argumento ou opção | Padrão | Uso |
+| --- | --- | --- |
+| `PATH` | `A-n32-k5.vrp` | Caminho para uma instância `.vrp` com distâncias `EUC_2D`. |
+| `--seed` | Sem semente fixa | Reproduz os sorteios com uma semente inteira. |
+| `--max-iterations` | `60` | Limita as iterações. Use `0` para ver a solução inicial. |
+| `--stagnation-limit` | `30` | Interrompe após esse número de iterações consecutivas sem melhorar o melhor custo. Mínimo de 1. |
+| `--tabu-tenure-min` | `1` | Menor duração tabu em iterações. Aceita zero. |
+| `--tabu-tenure-max` | `15` | Maior duração tabu, inclusive. Deve ser igual ou superior ao mínimo. |
+
+Use limites iguais para fixar a duração tabu ou ambos em zero para desativar os bloqueios. Veja [como reproduzir a primeira iteração](docs/algorithm.md#reprodução-da-primeira-iteração).
+
+Para escolher outra instância, passe o caminho logo após o comando.
+
+```sh
 uv run --locked --package cvrp-search cvrp-search benchmarks/general/A-n33-k5.vrp --seed 1
 ```
 
-`cvrp-search` executa a busca tabu com inversões, realocações e trocas. Por padrão, usa a instância `A-n32-k5.vrp`, incluída no [pacote da CLI](packages/search/src/cvrp_search/data/). A primeira linha da saída reúne o melhor custo, o custo ótimo informado no arquivo `.vrp` e o gap absoluto e percentual. Sem valor de referência, o ótimo e o gap aparecem como `N/A`. Em seguida, a CLI mostra o total de iterações e os clientes de cada rota utilizada na ordem de visita. O depósito é implícito nas duas extremidades de cada rota.
+<details>
+<summary>Ajuda e formas alternativas de execução</summary>
 
-Use `--max-iterations` e `--stagnation-limit` para ajustar os critérios de parada. Os padrões são 60 iterações e 30 iterações consecutivas sem melhora. Com `--max-iterations 0`, o comando exibe a solução inicial.
+```sh
+uv run --locked --package cvrp-search cvrp-search --help
+uv run --locked --package cvrp-calibration cvrp-calibration --help
+uv run --locked --package cvrp-ttt cvrp-ttt --help
+```
 
-Use `--tabu-tenure-min` e `--tabu-tenure-max` para configurar o intervalo inclusivo de duração tabu, que por padrão vai de 1 a 15. Use valores iguais para fixar a duração ou dois zeros para desativar o bloqueio tabu. Use `--seed` para reproduzir os sorteios.
+O comando `cvrp` é um alias de `cvrp-search`. Após `--package PACOTE`, também é possível substituir o comando por `python -m cvrp_search`, `python -m cvrp_calibration` ou `python -m cvrp_ttt`, conforme o pacote escolhido.
 
-O comando `cvrp` continua disponível como alias. Também é possível executar a CLI com `uv run --locked --package cvrp-search python -m cvrp_search`.
+</details>
 
 ## 🔧 Calibração
 
+O Optuna compara configurações pelo gap percentual em uma instância com custo de referência. O exemplo testa três configurações com a semente 7.
+
 ```sh
-uv run --locked --package cvrp-calibration cvrp-calibration --help
 uv run --locked --package cvrp-calibration cvrp-calibration benchmarks/general/A-n33-k5.vrp --seed 7 --trials 3 --max-iterations 10 20 --stagnation-limit 5 10 --tabu-tenure-min 1 4 --tabu-tenure-max 4 8
 ```
 
-Informe uma instância `.vrp` com custo de referência, uma semente, o número de tentativas e as faixas dos hiperparâmetros. Cada faixa recebe dois limites inclusivos. Para fixar um hiperparâmetro, repita o mesmo valor nos dois limites.
-
-O comando usa a mesma instância e semente em todas as tentativas. A saída mostra a configuração vencedora no formato de opções de `cvrp-search` e seu gap percentual. Também é possível usar `uv run --locked --package cvrp-calibration python -m cvrp_calibration` com os mesmos argumentos.
+A configuração vencedora obteve **21,18% de gap** nesse exemplo. O [guia de calibração](docs/calibration.md) explica as faixas de busca e mostra como reproduzir o resultado com `cvrp-search`.
 
 ## 🎯 Time-to-Target
 
-Use uma instância com custo ótimo conhecido. O comando abaixo executa três buscas com limite de 0,2 segundo por busca.
+Para medir o tempo até o ótimo conhecido, execute três buscas com prazo de 0,2 segundo **por busca**.
 
 ```sh
-uv run --locked --package cvrp-ttt cvrp-ttt benchmarks/general/A-n33-k5.vrp --runs 3 --time-limit 0.2
+uv run --locked --package cvrp-ttt cvrp-ttt benchmarks/general/A-n33-k5.vrp --runs 3 --time-limit 0.2 --output-dir results/exemplo-ttt
 ```
 
-A opção `--base-seed` é opcional. O padrão é `42`, então o exemplo usa as sementes `42`, `43` e `44`. Para sementes iniciais negativas, a sequência é decrescente. As opções `--tabu-tenure-min` e `--tabu-tenure-max` controlam a duração tabu em iterações, com valores padrão de 1 e 15.
+O comando grava `A-n33-k5.json` e `A-n33-k5.png` em `results/exemplo-ttt/`. O prazo curto serve para testar o fluxo e pode terminar sem acertos. Para repetir o teste, escolha outro diretório ou use `--overwrite` para substituir os arquivos.
 
-O terminal mostra quantas buscas atingiram o alvo, esgotaram o tempo ou ficaram sem movimento admissível. O exemplo grava `results/ttt/A-n33-k5.json` e `results/ttt/A-n33-k5.png`. Use `--output-dir` para mudar o diretório e `--plot-format` para escolher entre `png`, `svg` e `pdf`. Se algum arquivo já existir, o comando só inicia o experimento com `--overwrite`.
-
-Em terminais interativos, a barra avança a cada busca concluída e mostra o tempo decorrido, a estimativa de tempo restante e as contagens por resultado. A barra usa `stderr` e desaparece ao fim do experimento. Use `--no-progress` para ocultá-la e manter o resumo final em `stdout`.
-
-Por padrão, `--workers 1` executa as buscas em sequência. Para executar até quatro buscas simultâneas em processos separados, use o comando abaixo.
-
-```sh
-uv run --locked --package cvrp-ttt cvrp-ttt benchmarks/general/B-n31-k5.vrp --runs 8 --time-limit 1 --workers 4
-```
-
-O campo `workers` na raiz do JSON registra o limite configurado. A barra avança conforme as buscas terminam e o JSON mantém a ordem das sementes. Cada busca tem seu próprio prazo, contado a partir da construção da solução inicial. A criação dos processos e a espera na fila ficam fora desse prazo.
-
-Para comparar tempos até o alvo, mantenha o mesmo ambiente e número de workers. A disputa por CPU pode alterar o tempo de cada busca e o melhor custo observado até o prazo. Em buscas curtas, iniciar processos pode levar mais tempo do que a economia obtida com o paralelismo.
-
-Consulte as opções com `uv run --locked --package cvrp-ttt cvrp-ttt --help`. Também é possível usar `uv run --locked --package cvrp-ttt python -m cvrp_ttt` com os mesmos argumentos.
-
-### Gráfico pela API Python
-
-O pacote `cvrp-ttt` gera o gráfico diretamente a partir de um experimento. Salve o exemplo em um arquivo Python na raiz do projeto e execute-o com `uv run --locked --package cvrp-ttt python exemplo.py`.
-
-```python
-from pathlib import Path
-
-from cvrp_core.search.instance_factory import load_instance
-from cvrp_core.search.tabu import TabuTenure
-from cvrp_ttt.experiment_config import ExperimentConfig
-from cvrp_ttt.report.empirical_plot import export_plot
-from cvrp_ttt.time_to_target_experiment import TimeToTargetExperiment
-
-instance = load_instance("benchmarks/general/A-n33-k5.vrp")
-config = ExperimentConfig(
-    tenure=TabuTenure(1, 5), n_runs=10, base_seed=42, time_limit_seconds=5
-)
-result = TimeToTargetExperiment(config).run(instance)
-export_plot(result, Path("A-n33-k5.png"))
-```
-
-O alvo é o ótimo conhecido. Cada ponto representa uma execução que atingiu o alvo dentro do prazo. Os tempos são ordenados do menor para o maior e o ponto de posição `i` recebe a probabilidade `(i - 0,5) / n`, seguindo [Aiex, Resende e Ribeiro](https://www.mauricio.resende.info/doc/tttplots.pdf#page=2).
-
-Neste projeto, `n` inclui todas as tentativas. Execuções censuradas pelo prazo e as que ficaram sem movimentos admissíveis aparecem separadamente no rodapé e não geram pontos. O rodapé informa também a fração exata de acertos. Para obter uma figura vetorial, use a extensão `.svg` ou `.pdf`.
+Consulte o [guia de Time-to-Target](docs/time-to-target.md) para configurar o paralelismo, interpretar o gráfico e gerar figuras pela API Python.
 
 ## 💻 Desenvolvimento
 
