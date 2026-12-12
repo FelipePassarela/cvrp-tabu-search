@@ -21,12 +21,12 @@ def _instance(positions: tuple[int, ...] = (1, 2, 9, 10)) -> Instance:
 def test_records_only_the_first_time_the_best_cost_beats_the_target() -> None:
     clock = Mock(return_value=10.0)
     stop = TimeToTargetStop(target_cost=24, time_limit_seconds=5, clock=clock)
-    progress = SearchProgress(initial_cost=30)
+    progress = SearchProgress(best_cost=30)
     assert not stop.should_stop(progress)
     assert stop.target_elapsed_seconds is None
 
     clock.return_value = 12.5
-    progress.record_iteration(23)
+    progress = progress.after_iteration(23, elapsed_seconds=0.0)
     assert stop.should_stop(progress)
     assert stop.target_elapsed_seconds == 2.5
 
@@ -44,9 +44,9 @@ def test_only_hits_by_the_deadline_count(
 ) -> None:
     clock = Mock(return_value=0.0)
     stop = TimeToTargetStop(target_cost=24, time_limit_seconds=5, clock=clock)
-    progress = SearchProgress(initial_cost=30)
+    progress = SearchProgress(best_cost=30)
     clock.return_value = elapsed
-    progress.record_iteration(cost)
+    progress = progress.after_iteration(cost, elapsed_seconds=0.0)
 
     assert stop.should_stop(progress)
     assert stop.target_elapsed_seconds == expected_hit

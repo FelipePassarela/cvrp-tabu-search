@@ -1,5 +1,7 @@
+from collections.abc import Callable
 from dataclasses import dataclass
 from random import Random
+from time import monotonic
 
 from pydantic.dataclasses import dataclass as validated_dataclass
 
@@ -8,6 +10,7 @@ from ..first_fit_solution_generator import FirstFitSolutionGenerator
 from ..instance import Instance
 from ..moves import Move, Neighbourhood
 from ..moves.tabu_keys import TabuKey
+from ..search_observer import SearchObserver
 from ..search_progress import SearchProgress
 from ..solution import Solution
 from ..solution_evaluator import SolutionEvaluator
@@ -34,31 +37,40 @@ class TabuSearch:
     """Minimize CVRP cost with a fixed tenure or an inclusive sampling range."""
 
     config: TabuSearchConfig
+    clock: Callable[[], float] = monotonic
 
     def solve(
-        self, instance: Instance, *, seed: int | None = None
+        self,
+        instance: Instance,
+        *,
+        seed: int | None = None,
+        observer: SearchObserver | None = None,
     ) -> SearchResult | None:
         """Return the best solution, or None if First Fit cannot construct one.
 
         Pass a seed to reproduce the tenure draws for this run.
         """
+        started_at = self.clock()
         initial_solution = FirstFitSolutionGenerator.generate(instance)
         if initial_solution is None:
             return None
 
-        return self._search(initial_solution, instance.depot, seed=seed)
-
-    def _search(
-        self, initial_solution: Solution, depot: Depot, *, seed: int | None
-    ) -> SearchResult:
+        depot = instance.depot
         initial_cost = SolutionEvaluator.evaluate(initial_solution, depot)
-        progress = SearchProgress(initial_cost)
+        progress = SearchProgress(
+            initial_cost, elapsed_seconds=self.clock() - started_at
+        )
         tabu_memory = TabuMemory[TabuKey]()
         tenure_random = Random(seed)
         current_solution = initial_solution
         best_solution = initial_solution
 
-        while not self._should_stop(progress):
+        while True:
+            if observer is not None:
+                observer.on_progress(progress)
+            if self._should_stop(progress):
+                break
+
             candidate = self._advance(
                 current_solution, depot, progress, tabu_memory, tenure_random
             )
@@ -66,8 +78,10 @@ class TabuSearch:
                 break
 
             current_solution = candidate.solution
-            improved_best = progress.record_iteration(candidate.cost)
-            if improved_best:
+            progress = progress.after_iteration(
+                candidate.cost, elapsed_seconds=self.clock() - started_at
+            )
+            if progress.improved_best:
                 best_solution = current_solution
 
         return SearchResult(

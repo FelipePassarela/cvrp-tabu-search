@@ -1,7 +1,7 @@
 @startuml
 
 object "TabuSearch" as tabu {
-    solve(instance, seed=None): SearchResult | None
+    solve(instance, seed=None, observer=None): SearchResult | None
 }
 object "TabuSearchConfig" as config
 object "SearchResult" as result {
@@ -37,7 +37,11 @@ object "IterationStop" as istop {
 object "StagnationStop" as stagstop {
     stagnation_limit: int
 }
+object "SearchObserver" as observer {
+    on_progress(progress: SearchProgress)
+}
 object "SearchProgress" as progress {
+    elapsed_seconds: float
     best_cost: int
     completed_iterations: int
     iterations_without_improvement: int
@@ -79,7 +83,9 @@ tabu ..> neigh : consulta
 istop --|> stop
 stagstop --|> stop
 stop ..> progress : consulta
-tabu ..> progress : atualiza
+tabu ..> progress : cria
+tabu ..> observer : notifica
+observer ..> progress : recebe
 config --> "1..*" stop : critérios de parada
 
 rote o-- "0..*" client

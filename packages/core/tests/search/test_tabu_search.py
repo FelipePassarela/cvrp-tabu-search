@@ -1,9 +1,52 @@
+from unittest.mock import Mock
+
 import pytest
 
 from cvrp_core.domain import Client, Depot
 from cvrp_core.search.instance import Instance
+from cvrp_core.search.search_progress import SearchProgress
 from cvrp_core.search.stop_criteria import IterationStop, StagnationStop
 from cvrp_core.search.tabu import TabuSearch, TabuSearchConfig, TabuTenure
+
+
+class _History:
+    def __init__(self) -> None:
+        self.entries: list[SearchProgress] = []
+
+    def on_progress(self, progress: SearchProgress) -> None:
+        self.entries.append(progress)
+
+
+def test_observer_receives_initial_and_final_progress_once_per_run() -> None:
+    instance = _make_instance(
+        (1, 0), (2, 0), (9, 0), (10, 0), capacity=3, vehicle_count=2
+    )
+    config = TabuSearchConfig(stop_criteria=(IterationStop(1),))
+    clock = Mock(side_effect=[10.0, 10.5, 12.0, 20.0, 20.5, 22.0])
+    search = TabuSearch(config, clock=clock)
+    first = _History()
+    second = _History()
+
+    search.solve(instance, observer=first)
+    search.solve(instance, observer=second)
+
+    assert [
+        (p.completed_iterations, p.best_cost, p.elapsed_seconds) for p in first.entries
+    ] == [
+        (0, 38, 0.5),
+        (1, 24, 2.0),
+    ]
+    assert second.entries == first.entries
+
+
+def test_no_progress_is_reported_when_first_fit_fails() -> None:
+    instance = _make_instance((1, 0), (2, 0), capacity=1)
+    history = _History()
+
+    result = TabuSearch(TabuSearchConfig()).solve(instance, observer=history)
+
+    assert result is None
+    assert history.entries == []
 
 
 def test_default_search_stops_after_sixty_iterations() -> None:
