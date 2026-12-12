@@ -5,6 +5,7 @@ import pytest
 from cvrp_core.domain import Client, Depot
 from cvrp_core.search.instance import Instance
 from cvrp_core.search.search_progress import SearchProgress
+from cvrp_core.search.solution_evaluator import SolutionEvaluator
 from cvrp_core.search.stop_criteria import IterationStop, StagnationStop
 from cvrp_core.search.tabu import TabuSearch, TabuSearchConfig, TabuTenure
 
@@ -105,6 +106,25 @@ def test_accepts_a_tabu_inversion_when_it_improves_the_global_best() -> None:
     assert result is not None
     assert result.completed_iterations == 3
     assert result.best_cost == 19
+    assert [client.id for client in result.best_solution.routes[0]] == [2, 5, 6, 4, 3]
+
+
+def test_search_keeps_the_best_route_while_advancing_through_stagnation() -> None:
+    instance = _make_instance((1, 1), (-3, 2), (-1, -3), (2, 2), (3, -2), capacity=5)
+    config = TabuSearchConfig(
+        tenure=TabuTenure(5, 5), stop_criteria=(StagnationStop(3),)
+    )
+    history = _History()
+
+    result = TabuSearch(config).solve(instance, observer=history)
+
+    assert result is not None
+    best_costs = [entry.best_cost for entry in history.entries]
+    assert best_costs == [24, 21, 20, 19, 19, 19, 19]
+    assert result.completed_iterations == 6
+    assert result.best_cost == 19
+    route_cost = SolutionEvaluator.evaluate(result.best_solution, instance.depot)
+    assert route_cost == result.best_cost
     assert [client.id for client in result.best_solution.routes[0]] == [2, 5, 6, 4, 3]
 
 

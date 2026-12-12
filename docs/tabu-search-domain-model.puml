@@ -83,7 +83,7 @@ tabu ..> neigh : consulta
 istop --|> stop
 stagstop --|> stop
 stop ..> progress : consulta
-tabu ..> progress : cria
+tabu ..> progress : atualiza
 tabu ..> observer : notifica
 observer ..> progress : recebe
 config --> "1..*" stop : critérios de parada
