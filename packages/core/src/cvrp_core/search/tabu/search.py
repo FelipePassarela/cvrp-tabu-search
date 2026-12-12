@@ -1,5 +1,4 @@
 from collections.abc import Callable
-from dataclasses import dataclass
 from random import Random
 from time import monotonic
 
@@ -14,56 +13,11 @@ from ..search_observer import SearchObserver
 from ..search_progress import SearchProgress
 from ..solution import Solution
 from ..solution_evaluator import SolutionEvaluator
+from ._candidate import Candidate
+from ._search_state import SearchState
 from .config import TabuSearchConfig
 from .memory import TabuMemory
-
-
-@dataclass(frozen=True)
-class SearchResult:
-    best_solution: Solution
-    best_cost: int
-    completed_iterations: int
-
-
-@dataclass(frozen=True)
-class _Candidate:
-    solution: Solution
-    cost: int
-    keys_to_register: tuple[TabuKey, ...]
-
-
-class _SearchState:
-    """Keep the current solution, incumbent and progress in sync for one run."""
-
-    def __init__(
-        self, initial_solution: Solution, initial_cost: int, *, elapsed_seconds: float
-    ) -> None:
-        self._current_solution = initial_solution
-        self._best_solution = initial_solution
-        self._progress = SearchProgress(initial_cost, elapsed_seconds=elapsed_seconds)
-
-    @property
-    def current_solution(self) -> Solution:
-        return self._current_solution
-
-    @property
-    def progress(self) -> SearchProgress:
-        return self._progress
-
-    def accept(self, candidate: _Candidate, *, elapsed_seconds: float) -> None:
-        self._current_solution = candidate.solution
-        self._progress = self._progress.after_iteration(
-            candidate.cost, elapsed_seconds=elapsed_seconds
-        )
-        if self._progress.improved_best:
-            self._best_solution = candidate.solution
-
-    def result(self) -> SearchResult:
-        return SearchResult(
-            best_solution=self._best_solution,
-            best_cost=self._progress.best_cost,
-            completed_iterations=self._progress.completed_iterations,
-        )
+from .search_result import SearchResult
 
 
 @validated_dataclass(frozen=True)
@@ -110,13 +64,13 @@ class TabuSearch:
 
     def _initial_state(
         self, instance: Instance, *, started_at: float
-    ) -> _SearchState | None:
+    ) -> SearchState | None:
         solution = FirstFitSolutionGenerator.generate(instance)
         if solution is None:
             return None
 
         cost = SolutionEvaluator.evaluate(solution, instance.depot)
-        return _SearchState(solution, cost, elapsed_seconds=self.clock() - started_at)
+        return SearchState(solution, cost, elapsed_seconds=self.clock() - started_at)
 
     def _should_stop(self, progress: SearchProgress) -> bool:
         return any(
@@ -125,11 +79,11 @@ class TabuSearch:
 
     def _select_and_register_candidate(
         self,
-        state: _SearchState,
+        state: SearchState,
         depot: Depot,
         tabu_memory: TabuMemory[TabuKey],
         tenure_random: Random,
-    ) -> _Candidate | None:
+    ) -> Candidate | None:
         iteration = state.progress.completed_iterations + 1
         tabu_memory.discard_expired(iteration=iteration)
         candidate = self._select_candidate(
@@ -156,7 +110,7 @@ class TabuSearch:
         *,
         iteration: int,
         best_cost: int,
-    ) -> _Candidate | None:
+    ) -> Candidate | None:
         best_candidate = None
         for move in Neighbourhood.generate_moves(solution):
             neighbor, cost = TabuSearch._evaluate_neighbor(solution, depot, move)
@@ -170,7 +124,7 @@ class TabuSearch:
             ):
                 continue
 
-            best_candidate = _Candidate(neighbor, cost, keys.to_register)
+            best_candidate = Candidate(neighbor, cost, keys.to_register)
         return best_candidate
 
     @staticmethod
