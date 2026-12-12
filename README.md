@@ -56,7 +56,7 @@ Consulte a [formulação do CVRP e o pseudocódigo da Busca Tabu](docs/algorithm
 
 ## 🧩 Arquitetura
 
-As três aplicações usam a mesma implementação da Busca Tabu. Cada seta indica uma dependência entre pacotes do workspace [uv](pyproject.toml).
+As três aplicações usam a mesma implementação da Busca Tabu. Cada seta aponta para o pacote do [workspace uv](pyproject.toml) do qual a aplicação depende.
 
 ```mermaid
 flowchart TD
@@ -76,7 +76,7 @@ O [guia de arquitetura](docs/architecture.md) mostra como cada aplicação confi
 
 ## 🚀 Instalação
 
-Instale o [uv](https://docs.astral.sh/uv/getting-started/installation/) e execute os comandos na raiz do repositório. O projeto usa [Python 3.12](.python-version). Os exemplos foram testados com uv 0.8.18, a mesma versão usada no [GitHub Actions](.github/workflows/import-linter.yml).
+Instale o [uv](https://docs.astral.sh/uv/getting-started/installation/) e execute os comandos na raiz do repositório. Os pacotes exigem Python 3.12 ou superior. O [`.python-version`](.python-version) seleciona a versão 3.12 para desenvolvimento. Os exemplos foram testados com uv 0.8.18, a mesma versão usada no [GitHub Actions](.github/workflows/import-linter.yml).
 
 ```sh
 uv sync --locked --all-packages
@@ -111,13 +111,13 @@ Cada linha de rota lista os clientes na ordem de visita. O veículo sai do depó
 | `PATH` | `A-n32-k5.vrp` | Caminho para uma instância `.vrp` com distâncias `EUC_2D`. |
 | `--seed` | Sem semente fixa | Reproduz os sorteios com uma semente inteira. |
 | `--max-iterations` | `60` | Limita as iterações. Use `0` para ver a solução inicial. |
-| `--stagnation-limit` | `30` | Interrompe após esse número de iterações consecutivas sem melhorar o melhor custo. Mínimo de 1. |
+| `--stagnation-limit` | `30` | Limita as iterações consecutivas sem reduzir o menor custo encontrado. Mínimo de 1. |
 | `--tabu-tenure-min` | `1` | Menor duração tabu em iterações. Aceita zero. |
 | `--tabu-tenure-max` | `15` | Maior duração tabu, inclusive. Deve ser igual ou superior ao mínimo. |
 
 Use limites iguais para fixar a duração tabu ou ambos em zero para desativar os bloqueios. Veja [como reproduzir a primeira iteração](docs/algorithm.md#reprodução-da-primeira-iteração).
 
-Para escolher outra instância, passe o caminho logo após o comando.
+Para escolher outra instância, passe o caminho do arquivo [`.vrp`](docs/algorithm.md#formato-das-instâncias) logo após o comando.
 
 ```sh
 uv run --locked --package cvrp-search cvrp-search benchmarks/general/A-n33-k5.vrp --seed 1
@@ -177,7 +177,7 @@ O [guia de desenvolvimento](docs/development.md) explica como testar um pacote, 
 - **CVRP** — [Problema de Roteamento de Veículos Capacitados](references/CVRP.pdf). Definição, formulação matemática e restrições do problema.
 - **Busca Tabu** — Gendreau, M. *An Introduction to Tabu Search*. Em Glover, F. e Kochenberger, G. A. (orgs.). [Handbook of Metaheuristics](references/Handbook_of_Metaheuristics_2003.pdf), cap. 2. Kluwer Academic Publishers, 2003.
 - **Instâncias** — [CVRPLIB](https://galgos.inf.puc-rio.br/cvrplib/index.php/en/instances). Conjuntos A e B de Augerat et al. e F de Fisher.
-- **Time-to-Target** — Aiex, R. M., Resende, M. G. C. e Ribeiro, C. C. [TTT plots: a perl program to create time-to-target plots](https://doi.org/10.1007/s11590-006-0031-4). *Optimization Letters*, 1, 355–366, 2007.
+- **Time-to-Target** — Aiex, R. M., Resende, M. G. C. e Ribeiro, C. C. [TTT plots: a perl program to create time-to-target plots](https://link.springer.com/article/10.1007/s11590-006-0031-4). *Optimization Letters*, 1, 355–366, 2007.
 
 Para uma introdução à Busca Tabu, consulte também os materiais de [André Gomes](references/Busca_Tabu.pdf) e de [Paulo E. G. Carvalho e João Vitor Camargo](references/BuscaTabu.pdf).
 

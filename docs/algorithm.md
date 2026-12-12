@@ -26,6 +26,15 @@ $$
 
 O [material da disciplina](../references/CVRP.pdf) apresenta a formulação por arcos. A representação por sequências permite avaliar diretamente a ordem de visita usada pelo algoritmo.
 
+## Formato das instâncias
+
+As três aplicações usam o mesmo [leitor de arquivos `.vrp`](../packages/core/src/cvrp_core/search/instance_factory.py). Ao preparar uma instância própria, use [A-n33-k5.vrp](../benchmarks/general/A-n33-k5.vrp) como exemplo.
+
+- O campo `NAME` deve terminar em `-kN`, em que `N` é o número de veículos. Em `A-n33-k5`, o sufixo indica cinco veículos. O leitor usa o nome declarado dentro do arquivo.
+- `CAPACITY` define a capacidade de cada veículo. O único tipo de distância aceito é `EUC_2D`.
+- `NODE_COORD_SECTION` e `DEMAND_SECTION` devem listar os mesmos identificadores. O depósito tem demanda zero e os clientes têm demandas positivas. Em `DEPOT_SECTION`, informe o identificador do único depósito seguido de `-1`.
+- O leitor procura um inteiro positivo após `Optimal value:` no campo `COMMENT`. Sem essa referência, a busca ainda calcula as rotas, mas a calibração e o Time-to-Target não podem ser executados.
+
 ## Construção da solução inicial
 
 O [First Fit Decreasing](../packages/core/src/cvrp_core/search/first_fit_solution_generator.py) ordena os clientes por demanda decrescente e desempata pelo menor identificador. Para cada cliente, percorre a frota na ordem original e acrescenta o cliente ao fim da primeira rota com capacidade suficiente.
