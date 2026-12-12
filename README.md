@@ -10,23 +10,49 @@ Busca Tabu para o Problema de Roteamento de Veículos Capacitados (CVRP)
 [![ty](https://img.shields.io/badge/-ty-261230?style=flat)](https://docs.astral.sh/ty/)
 [![Import Linter na main](https://github.com/FelipePassarela/cvrp-tabu-search/actions/workflows/import-linter.yml/badge.svg?branch=main)](https://github.com/FelipePassarela/cvrp-tabu-search/actions/workflows/import-linter.yml)
 
-[Sobre o projeto](#-sobre-o-projeto) · [Instalação](#-instalação) · [Busca Tabu](#-busca-tabu) · [Calibração](#-calibração) · [Time-to-Target](#-time-to-target) · [Desenvolvimento](#-desenvolvimento) · [Distribuição](#-distribuição)
+[Sobre o projeto](#-sobre-o-projeto) · [O problema](#-o-problema) · [Busca Tabu](#-busca-tabu) · [Instalação](#-instalação) · [Execução](#-execução) · [Calibração](#-calibração) · [Time-to-Target](#-time-to-target) · [Desenvolvimento](#-desenvolvimento) · [Distribuição](#-distribuição)
 
 </div>
 
 ## 📖 Sobre o projeto
 
-No CVRP, uma frota de veículos parte de um depósito para atender clientes com demandas conhecidas. O objetivo é minimizar a distância total percorrida. Cada cliente deve ser visitado uma única vez, e cada veículo deve retornar ao depósito sem exceder sua capacidade de carga.
-
-Este projeto acadêmico implementa a Busca Tabu e oferece três comandos para investigar a qualidade das rotas e o tempo de busca.
+Desenvolvido para a [disciplina de Meta-heurísticas da UFES](references/Atividade-T2-2026-2.pdf), o projeto implementa a Busca Tabu em Python e oferece três comandos para investigar a qualidade das rotas e o tempo de busca.
 
 | Pergunta | Comando | Resultado |
 | --- | --- | --- |
-| Quais rotas a busca encontrou? | [`cvrp-search`](#-busca-tabu) | Rotas, custo total e diferença em relação ao ótimo conhecido, quando disponível. |
+| Quais rotas a busca encontrou? | [`cvrp-search`](#-execução) | Rotas, custo total e diferença em relação ao ótimo conhecido, quando disponível. |
 | Quais parâmetros deram o menor gap percentual? | [`cvrp-calibration`](#-calibração) | Melhor configuração testada pelo Optuna para a instância e a semente escolhidas. |
 | Quanto tempo a busca leva para atingir o ótimo conhecido? | [`cvrp-ttt`](#-time-to-target) | Gráfico dos tempos até o alvo e resultados de cada execução em JSON. |
 
 Para uma primeira execução, siga as instruções de [instalação](#-instalação) e use a [instância incluída na CLI](packages/search/src/cvrp_search/data/). Há outras instâncias em [`benchmarks/general/`](benchmarks/general/) e [`benchmarks/selected/`](benchmarks/selected/). O [material de referência](references/) inclui o enunciado do trabalho e textos sobre CVRP e Busca Tabu.
+
+## 🌐 O problema
+
+No CVRP (*Capacitated Vehicle Routing Problem*), é preciso decidir **quais clientes cada veículo atende e em que ordem**. O objetivo é minimizar a distância total percorrida pela frota. Cada rota começa e termina no mesmo depósito, cada cliente recebe uma única visita e a soma das demandas de uma rota deve respeitar a capacidade do veículo.
+
+Na [instância padrão A-n32-k5](packages/search/src/cvrp_search/data/A-n32-k5.vrp), cinco veículos de capacidade 100 atendem 31 clientes. O diagrama mostra duas das cinco rotas iniciais. Os números nos nós identificam os clientes.
+
+```mermaid
+flowchart LR
+    D((Depósito)) -->|Rota 3| A[18] --> B[17] --> C[8] --> E[10] --> F[14] --> G[29] --> D
+    D -->|Rota 5| H[23] --> I[15] --> J[30] --> K[19] --> D
+```
+
+## 🧠 Busca Tabu
+
+A busca começa pelos clientes de maior demanda e coloca cada um no primeiro veículo com espaço suficiente (*First Fit Decreasing*). Em seguida, avalia três formas de modificar as rotas.
+
+| Movimento | O que muda |
+| --- | --- |
+| Inversão | Inverte a ordem de um trecho de uma rota. |
+| Realocação | Transfere um cliente para outra rota. |
+| Troca | Permuta dois clientes de rotas diferentes. |
+
+No exemplo acima, a primeira iteração **troca os clientes 14 e 23**. A carga da rota 3 cai de 100 para 88 e a da rota 5 sobe de 10 para 22. A distância total das cinco rotas diminui de **2.344 para 2.184**.
+
+Para escapar de mínimos locais, a busca aceita o melhor movimento admissível mesmo quando ele aumenta o custo. A memória tabu restringe temporariamente o retorno a decisões recentes. O critério de aspiração permite ignorar um bloqueio se o movimento superar a melhor solução encontrada em toda a execução.
+
+Consulte a [formulação do CVRP e o pseudocódigo da Busca Tabu](docs/algorithm.md) para reproduzir o exemplo e entender os critérios de parada.
 
 ## 🚀 Instalação
 
@@ -36,7 +62,7 @@ Na raiz do repositório, use o [uv](https://docs.astral.sh/uv/getting-started/in
 uv sync --locked --all-packages
 ```
 
-## 🧠 Busca Tabu
+## 🔎 Execução
 
 ```sh
 uv run --locked --package cvrp-search cvrp-search --help
