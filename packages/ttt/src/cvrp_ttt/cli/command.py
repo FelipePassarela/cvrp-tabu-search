@@ -1,15 +1,19 @@
 from pathlib import Path
 
 import typer
+from rich.console import Console
 
 from cvrp_core.search.instance import Instance
 from cvrp_core.search.instance_factory import load_instance
 from cvrp_core.search.tabu import DEFAULT_TABU_TENURE
 
+from ..experiment_config import ExperimentConfig
+from ..experiment_result import ExperimentResult
 from ..time_to_target_experiment import TimeToTargetExperiment
 from .args import (
     BaseSeed,
     InstancePath,
+    NoProgress,
     OutputDirectory,
     Overwrite,
     PlotFormatOption,
@@ -21,6 +25,7 @@ from .args import (
 )
 from .output import PlotFormat, export_result, prepare_output
 from .presenter import print_experiment_result
+from .progress import experiment_progress
 
 app = typer.Typer(add_completion=False)
 
@@ -36,6 +41,7 @@ def run(
     output_dir: OutputDirectory = Path("results/ttt"),
     plot_format: PlotFormatOption = PlotFormat.PNG,
     overwrite: Overwrite = False,
+    no_progress: NoProgress = False,
 ) -> None:
     """Measure time to the known optimum for one CVRP instance."""
     config = build_experiment_config(
@@ -45,13 +51,26 @@ def run(
 
     try:
         paths = prepare_output(path, output_dir, plot_format, overwrite=overwrite)
-        result = TimeToTargetExperiment(config).run(instance)
+        result = _run_experiment(
+            instance, config, instance.name or path.stem, show_progress=not no_progress
+        )
         export_result(result, paths)
     except (OSError, ValueError) as error:
         typer.echo(f"Error: {error}", err=True)
         raise typer.Exit(code=1) from error
 
     print_experiment_result(result, paths)
+
+
+def _run_experiment(
+    instance: Instance, config: ExperimentConfig, name: str, *, show_progress: bool
+) -> ExperimentResult:
+    experiment = TimeToTargetExperiment(config)
+    console = Console(stderr=True)
+    with experiment_progress(
+        console, name, config.n_runs, enabled=show_progress
+    ) as notify:
+        return experiment.run(instance, on_run_completed=notify)
 
 
 def _read_instance(path: Path) -> Instance:

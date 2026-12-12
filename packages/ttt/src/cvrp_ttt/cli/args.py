@@ -35,6 +35,9 @@ PlotFormatOption = Annotated[PlotFormat, typer.Option(help="Figure format.")]
 Overwrite = Annotated[
     bool, typer.Option("--overwrite", help="Replace existing experiment files.")
 ]
+NoProgress = Annotated[
+    bool, typer.Option("--no-progress", help="Hide the interactive progress bar.")
+]
 
 
 def build_experiment_config(

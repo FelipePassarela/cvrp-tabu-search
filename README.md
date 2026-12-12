@@ -51,6 +51,8 @@ A opção `--base-seed` é opcional. O padrão é `42`, então o exemplo usa as 
 
 O terminal mostra quantas buscas atingiram o alvo, esgotaram o tempo ou ficaram sem movimento admissível. O exemplo grava `results/ttt/A-n33-k5.json` e `results/ttt/A-n33-k5.png`. Use `--output-dir` para mudar o diretório e `--plot-format` para escolher entre `png`, `svg` e `pdf`. Se algum arquivo já existir, o comando só inicia o experimento com `--overwrite`.
 
+Em terminais interativos, a barra avança a cada busca concluída e mostra o tempo decorrido, a estimativa de tempo restante e as contagens por resultado. A barra usa `stderr` e desaparece ao fim do experimento. Use `--no-progress` para ocultá-la e manter o resumo final em `stdout`.
+
 Consulte as opções com `uv run --locked --package cvrp-ttt cvrp-ttt --help`. Também é possível usar `uv run --locked --package cvrp-ttt python -m cvrp_ttt` com os mesmos argumentos.
 
 ### Gráfico pela API Python

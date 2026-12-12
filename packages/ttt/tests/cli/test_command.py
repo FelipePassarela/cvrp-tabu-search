@@ -141,6 +141,14 @@ def test_cli_rejects_zero_runs(tmp_path: Path) -> None:
     assert "--runs" in result.stderr
 
 
+def test_no_progress_keeps_the_final_summary(tmp_path: Path) -> None:
+    result = _run(_instance(tmp_path), "--no-progress")
+
+    assert result.returncode == 0, result.stderr
+    assert result.stderr == ""
+    assert "Target reached: 2/2" in result.stdout
+
+
 def test_help_lists_experiment_options(tmp_path: Path) -> None:
     result = _cli(tmp_path, "--help")
     assert result.returncode == 0, result.stderr
