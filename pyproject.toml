@@ -4,27 +4,44 @@ version = "0.1.0"
 description = "Tabu search experiments for the Capacitated Vehicle Routing Problem (CVRP)"
 readme = "README.md"
 requires-python = ">=3.12"
-dependencies = [
-    "matplotlib>=3.10",
-    "typer>=0.29.2",
-]
-
-[project.scripts]
-cvrp = "cvrp_tabu_search.cli:app"
 
 [dependency-groups]
 dev = [
+    "import-linter>=2.16",
+    "pre-commit>=4.7.0",
     "pytest>=9.2.0",
     "ruff>=0.17.6",
     "ty>=0.0.107",
 ]
 
-[build-system]
-requires = ["uv_build>=0.8.18,<0.9"]
-build-backend = "uv_build"
+[tool.uv]
+package = false
+
+[tool.uv.workspace]
+members = ["packages/calibration", "packages/core", "packages/search", "packages/ttt"]
+
+[tool.ruff]
+src = ["packages/*/src"]
 
 [tool.ruff.lint]
 extend-select = ["I", "UP"]
 
+[tool.ty.environment]
+python = ".venv"
+
+[tool.importlinter]
+root_packages = ["cvrp_calibration", "cvrp_core", "cvrp_search", "cvrp_ttt"]
+
+[[tool.importlinter.contracts]]
+name = "CVRP core is independent of the applications"
+type = "forbidden"
+source_modules = ["cvrp_core"]
+forbidden_modules = ["cvrp_calibration", "cvrp_search", "cvrp_ttt"]
+
+[[tool.importlinter.contracts]]
+name = "CVRP applications are independent"
+type = "independence"
+modules = ["cvrp_calibration", "cvrp_search", "cvrp_ttt"]
+
 [tool.pytest.ini_options]
-testpaths = ["tests"]
+testpaths = ["packages/*/tests"]
