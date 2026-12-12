@@ -10,7 +10,7 @@ Busca Tabu para o Problema de Roteamento de Veículos Capacitados (CVRP)
 [![ty](https://img.shields.io/badge/-ty-261230?style=flat)](https://docs.astral.sh/ty/)
 [![Import Linter na main](https://github.com/FelipePassarela/cvrp-tabu-search/actions/workflows/import-linter.yml/badge.svg?branch=main)](https://github.com/FelipePassarela/cvrp-tabu-search/actions/workflows/import-linter.yml)
 
-[Sobre o projeto](#-sobre-o-projeto) · [O problema](#-o-problema) · [Busca Tabu](#-busca-tabu) · [Instalação](#-instalação) · [Execução](#-execução) · [Calibração](#-calibração) · [Time-to-Target](#-time-to-target) · [Desenvolvimento](#-desenvolvimento) · [Distribuição](#-distribuição)
+[Sobre o projeto](#-sobre-o-projeto) · [O problema](#-o-problema) · [Busca Tabu](#-busca-tabu) · [Arquitetura](#-arquitetura) · [Instalação](#-instalação) · [Execução](#-execução) · [Calibração](#-calibração) · [Time-to-Target](#-time-to-target) · [Desenvolvimento](#-desenvolvimento) · [Distribuição](#-distribuição)
 
 </div>
 
@@ -53,6 +53,26 @@ No exemplo acima, a primeira iteração **troca os clientes 14 e 23**. A carga d
 Para escapar de mínimos locais, a busca aceita o melhor movimento admissível mesmo quando ele aumenta o custo. A memória tabu restringe temporariamente o retorno a decisões recentes. O critério de aspiração permite ignorar um bloqueio se o movimento superar a melhor solução encontrada em toda a execução.
 
 Consulte a [formulação do CVRP e o pseudocódigo da Busca Tabu](docs/algorithm.md) para reproduzir o exemplo e entender os critérios de parada.
+
+## 🧩 Arquitetura
+
+As três aplicações usam a mesma implementação da Busca Tabu. Cada seta indica uma dependência entre pacotes do workspace [uv](pyproject.toml).
+
+```mermaid
+flowchart TD
+    search["cvrp-search"] --> core["cvrp-core"]
+    calibration["cvrp-calibration"] --> core
+    ttt["cvrp-ttt"] --> core
+```
+
+| Pacote | Responsabilidade |
+| --- | --- |
+| [`cvrp-core`](packages/core/) | Representa instâncias e rotas, avalia soluções e implementa a Busca Tabu. |
+| [`cvrp-search`](packages/search/) | Executa uma busca e apresenta as rotas e o custo da melhor solução. |
+| [`cvrp-calibration`](packages/calibration/) | Usa o Optuna para comparar configurações com a mesma instância e semente. |
+| [`cvrp-ttt`](packages/ttt/) | Mede o tempo até o alvo em várias execuções e gera o relatório e o gráfico. |
+
+O [guia de arquitetura](docs/architecture.md) mostra como cada aplicação configura a busca, acompanha o progresso e interpreta os resultados.
 
 ## 🚀 Instalação
 
@@ -142,13 +162,6 @@ Neste projeto, `n` inclui todas as tentativas. Execuções censuradas pelo prazo
 
 ## 💻 Desenvolvimento
 
-Os pacotes têm metadados próprios e compartilham o `uv.lock` da raiz.
-
-- [`cvrp-core`](packages/core/) contém os modelos de domínio e as classes de busca, incluindo a representação de instâncias e soluções, os movimentos de vizinhança e a busca tabu.
-- [`cvrp-search`](packages/search/) contém a CLI, que carrega a instância, executa a busca de `cvrp-core` e exibe o resultado.
-- [`cvrp-calibration`](packages/calibration/) define o protocolo `CalibrationOptimizer` para a estratégia de otimização. O adaptador Optuna usa `OptunaParamSampler.sample(trial)` para converter cada trial em uma `TabuSearchConfig`. Use limites iguais nas faixas `IntDistribution` para manter um parâmetro fixo.
-- [`cvrp-ttt`](packages/ttt/) é o pacote para experimentos de tempo até atingir o alvo (Time-to-Target).
-
 Os testes de cada pacote ficam em `packages/<pacote>/tests/`.
 
 Execute os testes com pytest. Use Ruff para lint e formatação e ty para checagem de tipos.
@@ -161,7 +174,7 @@ uv run --locked --all-packages ty check
 uv run --locked --all-packages lint-imports --no-cache
 ```
 
-O Import Linter verifica que os pacotes de busca e calibração são independentes entre si e que ambos podem depender do core. O GitHub Actions roda essa checagem nas PRs e nos pushes para `main`.
+O Import Linter verifica se as três aplicações são independentes entre si e se o núcleo permanece livre de dependências das aplicações. O [GitHub Actions](.github/workflows/import-linter.yml) executa essa checagem nas PRs e nos pushes para `main`.
 
 Ative os hooks em cada clone. O Ruff verifica o lint e a formatação dos arquivos preparados para commit. O ty analisa o projeto inteiro quando há alterações em código Python ou na configuração do ambiente. O pytest executa a suíte completa antes de o Git gravar um commit de merge local automático.
 
