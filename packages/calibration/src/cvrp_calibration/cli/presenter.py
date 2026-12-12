@@ -2,7 +2,7 @@
 
 from pathlib import Path
 
-from cvrp_core.search.stop_criteria import StagnationStop
+from cvrp_core.search.stop_criteria import IterationStop, StagnationStop
 from cvrp_core.search.tabu import TabuSearchConfig
 
 from ..calibration_result import CalibrationResult
@@ -19,13 +19,18 @@ def print_calibration_result(
 
 
 def _search_options(config: TabuSearchConfig) -> str:
+    max_iterations = next(
+        criterion.max_iterations
+        for criterion in config.stop_criteria
+        if isinstance(criterion, IterationStop)
+    )
     stagnation_limit = next(
         criterion.stagnation_limit
         for criterion in config.stop_criteria
         if isinstance(criterion, StagnationStop)
     )
     return (
-        f"--max-iterations {config.iteration_stop.max_iterations} "
+        f"--max-iterations {max_iterations} "
         f"--stagnation-limit {stagnation_limit} "
         f"--tabu-tenure-min {config.tenure.minimum} "
         f"--tabu-tenure-max {config.tenure.maximum}"

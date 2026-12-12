@@ -5,7 +5,7 @@ import pytest
 from cvrp_core.domain import Client, Depot
 from cvrp_core.search.instance import Instance
 from cvrp_core.search.search_progress import SearchProgress
-from cvrp_core.search.stop_criteria import IterationStop
+from cvrp_core.search.stop_criteria import IterationStop, StagnationStop
 from cvrp_core.search.tabu import TabuSearch, TabuSearchConfig
 from cvrp_ttt.time_to_target_stop import TimeToTargetStop
 
@@ -71,8 +71,7 @@ def test_search_checks_target_even_at_the_iteration_limit(
     instance = _instance(positions=positions)
     stop = TimeToTargetStop(target_cost=24, time_limit_seconds=5, clock=lambda: 1.0)
     config = TabuSearchConfig(
-        iteration_stop=IterationStop(iterations),
-        stop_criteria=(stop,),
+        stop_criteria=(IterationStop(iterations), stop),
     )
 
     result = TabuSearch(config).solve(instance)
@@ -87,7 +86,7 @@ def test_timeout_stops_search_before_the_next_iteration() -> None:
     instance = _instance()
     clock = Mock(return_value=10.0)
     stop = TimeToTargetStop(target_cost=24, time_limit_seconds=5, clock=clock)
-    config = TabuSearchConfig(iteration_stop=IterationStop(10), stop_criteria=(stop,))
+    config = TabuSearchConfig(stop_criteria=(stop,))
     clock.return_value = 15.0
 
     result = TabuSearch(config).solve(instance)
@@ -101,8 +100,7 @@ def test_another_stop_criterion_cannot_hide_a_target_hit() -> None:
     instance = _instance()
     stop = TimeToTargetStop(target_cost=24, time_limit_seconds=5, clock=lambda: 1.0)
     config = TabuSearchConfig(
-        iteration_stop=IterationStop(10),
-        stop_criteria=(IterationStop(1), stop),
+        stop_criteria=(StagnationStop(1), IterationStop(1), stop),
     )
 
     TabuSearch(config).solve(instance)

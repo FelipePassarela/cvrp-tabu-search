@@ -12,9 +12,11 @@ def test_presenter_shows_the_gap_and_options_for_replaying_the_winner(
     capsys: pytest.CaptureFixture[str],
 ) -> None:
     config = TabuSearchConfig(
-        iteration_stop=IterationStop(1),
         tenure=TabuTenure(1, 4),
-        stop_criteria=(StagnationStop(5),),
+        stop_criteria=(
+            IterationStop(1),
+            StagnationStop(5),
+        ),
     )
     result = CalibrationResult(best_config=config, mean_gap=0.125)
 

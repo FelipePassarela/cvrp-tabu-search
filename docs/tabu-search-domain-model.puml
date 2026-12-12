@@ -80,8 +80,7 @@ istop --|> stop
 stagstop --|> stop
 stop ..> progress : consulta
 tabu ..> progress : atualiza
-config --> "0..*" stop : critérios adicionais
-config --> "1" istop : limita iterações
+config --> "1..*" stop : critérios de parada
 
 rote o-- "0..*" client
 vehi --> rote

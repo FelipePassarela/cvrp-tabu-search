@@ -7,7 +7,6 @@ interface CalibrationOptimizer {
     minimize(evaluate, n_trials: int, seed: int): CalibrationResult
 }
 class TabuSearchConfig {
-    iteration_stop: IterationStop
     tenure: TabuTenure
     stop_criteria: tuple[StopCriterion, ...]
 }

@@ -19,7 +19,7 @@ package cvrp_core {
     }
 
     TabuSearch --> TabuSearchConfig : usa
-    TabuSearchConfig o--> "0..*" StopCriterion : stop_criteria
+    TabuSearchConfig o--> "1..*" StopCriterion : stop_criteria
     TabuSearch ..> SearchProgress : atualiza
     StopCriterion ..> SearchProgress : consulta
 }

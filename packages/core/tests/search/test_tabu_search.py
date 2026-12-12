@@ -6,11 +6,38 @@ from cvrp_core.search.stop_criteria import IterationStop, StagnationStop
 from cvrp_core.search.tabu import TabuSearch, TabuSearchConfig, TabuTenure
 
 
+def test_default_search_stops_after_sixty_iterations() -> None:
+    instance = _make_instance((1, 0), (2, 0), capacity=2)
+    config = TabuSearchConfig(tenure=TabuTenure(0, 0))
+
+    result = TabuSearch(config).solve(instance)
+
+    assert result is not None
+    assert result.completed_iterations == 60
+
+
+def test_explicit_criteria_replace_the_default_iteration_limit() -> None:
+    instance = _make_instance((1, 0), (2, 0), capacity=2)
+    config = TabuSearchConfig(
+        tenure=TabuTenure(0, 0), stop_criteria=(StagnationStop(61),)
+    )
+
+    result = TabuSearch(config).solve(instance)
+
+    assert result is not None
+    assert result.completed_iterations == 61
+
+
+def test_search_requires_at_least_one_stop_criterion() -> None:
+    with pytest.raises(ValueError, match="at least 1 item"):
+        TabuSearchConfig(stop_criteria=())
+
+
 def test_selects_the_best_feasible_neighbor_across_routes() -> None:
     instance = _make_instance(
         (1, 0), (2, 0), (9, 0), (10, 0), capacity=3, vehicle_count=2
     )
-    config = TabuSearchConfig(iteration_stop=IterationStop(1))
+    config = TabuSearchConfig(stop_criteria=(IterationStop(1),))
     search = TabuSearch(config)
 
     result = search.solve(instance)
@@ -26,7 +53,7 @@ def test_selects_the_best_feasible_neighbor_across_routes() -> None:
 def test_accepts_a_tabu_inversion_when_it_improves_the_global_best() -> None:
     instance = _make_instance((1, 1), (-3, 2), (-1, -3), (2, 2), (3, -2), capacity=5)
     tenure = TabuTenure(minimum=5, maximum=5)
-    config = TabuSearchConfig(iteration_stop=IterationStop(3), tenure=tenure)
+    config = TabuSearchConfig(stop_criteria=(IterationStop(3),), tenure=tenure)
     search = TabuSearch(config)
 
     result = search.solve(instance)
@@ -48,7 +75,7 @@ def test_tabu_tenure_controls_whether_the_only_inversion_can_be_repeated(
 ) -> None:
     instance = _make_instance((1, 0), (2, 0), capacity=2)
     tenure = TabuTenure(minimum=duration, maximum=duration)
-    config = TabuSearchConfig(iteration_stop=IterationStop(4), tenure=tenure)
+    config = TabuSearchConfig(stop_criteria=(IterationStop(4),), tenure=tenure)
     search = TabuSearch(config)
 
     result = search.solve(instance)
@@ -62,7 +89,7 @@ def test_tabu_tenure_controls_whether_the_only_inversion_can_be_repeated(
 def test_tabu_tenure_is_drawn_for_each_move_and_reproduced_by_seed() -> None:
     instance = _make_instance((1, 0), (2, 0), capacity=2)
     tenure = TabuTenure(minimum=0, maximum=1)
-    config = TabuSearchConfig(iteration_stop=IterationStop(4), tenure=tenure)
+    config = TabuSearchConfig(stop_criteria=(IterationStop(4),), tenure=tenure)
     search = TabuSearch(config)
     seed = 1
 
@@ -78,9 +105,11 @@ def test_tabu_tenure_is_drawn_for_each_move_and_reproduced_by_seed() -> None:
 def test_stagnation_can_end_search_before_the_iteration_limit() -> None:
     instance = _make_instance((1, 0), (2, 0), capacity=2)
     config = TabuSearchConfig(
-        iteration_stop=IterationStop(10),
         tenure=TabuTenure(minimum=0, maximum=0),
-        stop_criteria=(StagnationStop(2),),
+        stop_criteria=(
+            IterationStop(10),
+            StagnationStop(2),
+        ),
     )
     search = TabuSearch(config)
 
@@ -95,7 +124,7 @@ def test_zero_iterations_returns_the_initial_solution() -> None:
     instance = _make_instance(
         (1, 0), (2, 0), (9, 0), (10, 0), capacity=3, vehicle_count=2
     )
-    config = TabuSearchConfig(iteration_stop=IterationStop(0))
+    config = TabuSearchConfig(stop_criteria=(IterationStop(0),))
     search = TabuSearch(config)
 
     result = search.solve(instance)
@@ -107,7 +136,7 @@ def test_zero_iterations_returns_the_initial_solution() -> None:
 
 def test_search_stops_when_there_are_no_moves() -> None:
     instance = _make_instance((2, 0), capacity=1)
-    config = TabuSearchConfig(iteration_stop=IterationStop(10))
+    config = TabuSearchConfig(stop_criteria=(IterationStop(10),))
     search = TabuSearch(config)
 
     result = search.solve(instance)
@@ -119,7 +148,7 @@ def test_search_stops_when_there_are_no_moves() -> None:
 
 def test_search_returns_none_if_first_fit_cannot_place_all_clients() -> None:
     instance = _make_instance((1, 0), (2, 0), capacity=1)
-    config = TabuSearchConfig(iteration_stop=IterationStop(10))
+    config = TabuSearchConfig(stop_criteria=(IterationStop(10),))
     search = TabuSearch(config)
 
     assert search.solve(instance) is None

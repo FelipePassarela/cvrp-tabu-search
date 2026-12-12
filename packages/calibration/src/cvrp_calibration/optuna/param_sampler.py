@@ -37,9 +37,8 @@ class OptunaParamSampler:
         iteration_stop = IterationStop(max_iterations=max_iterations)
         stagnation_stop = StagnationStop(stagnation_limit=stagnation_limit)
         return TabuSearchConfig(
-            iteration_stop=iteration_stop,
             tenure=self._sample_tenure(trial),
-            stop_criteria=(stagnation_stop,),
+            stop_criteria=(iteration_stop, stagnation_stop),
         )
 
     def _sample_tenure(self, trial: Trial | FrozenTrial) -> TabuTenure:
