@@ -1,0 +1,34 @@
+@startuml
+class TimeToTargetStop {
+    -_target_cost: int
+    -_time_limit_seconds: float
+    +target_elapsed_seconds: float | None
+    +should_stop(progress: SearchProgress): bool
+}
+
+package cvrp_core {
+    abstract class StopCriterion {
+        {abstract} should_stop(progress: SearchProgress): bool
+    }
+    class SearchProgress {
+        best_cost: int
+    }
+    class TabuSearchConfig
+    class TabuSearch {
+        solve(instance: Instance, seed=None): SearchResult | None
+    }
+
+    TabuSearch --> TabuSearchConfig : usa
+    TabuSearchConfig o--> "0..*" StopCriterion : stop_criteria
+    TabuSearch ..> SearchProgress : atualiza
+    StopCriterion ..> SearchProgress : consulta
+}
+
+TimeToTargetStop --|> StopCriterion
+
+note left of TimeToTargetStop
+    A contagem começa na criação do critério.
+    O primeiro custo menor ou igual ao alvo
+    até o prazo, inclusive, define o tempo registrado.
+end note
+@enduml

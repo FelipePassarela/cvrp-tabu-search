@@ -77,9 +77,12 @@ class TabuSearch:
         )
 
     def _should_stop(self, progress: SearchProgress) -> bool:
-        return self.config.iteration_stop.should_stop(progress) or any(
-            criterion.should_stop(progress) for criterion in self.config.stop_criteria
-        )
+        should_stop = self.config.iteration_stop.should_stop(progress)
+        # Stateful criteria must observe the final progress even when another stops.
+        for criterion in self.config.stop_criteria:
+            if criterion.should_stop(progress):
+                should_stop = True
+        return should_stop
 
     def _advance(
         self,
