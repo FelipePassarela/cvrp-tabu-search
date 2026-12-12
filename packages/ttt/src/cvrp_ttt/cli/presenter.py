@@ -13,6 +13,7 @@ def print_experiment_result(result: ExperimentResult, paths: OutputPaths) -> Non
     print(f"Instance: {result.instance.name}")
     print(f"Target cost: {result.instance.optimal_cost}")
     print(f"Runs: {config.n_runs}")
+    print(f"Workers: {result.workers}")
     print(f"Base seed: {config.base_seed}")
     print(f"Time limit: {config.time_limit_seconds:g} s")
     print(f"Tabu tenure: {config.tenure.minimum}-{config.tenure.maximum}")

@@ -6,6 +6,7 @@ from pydantic import ValidationError
 
 from cvrp_core.search.tabu import TabuTenure
 
+from ..execution import DEFAULT_RUN_EXECUTOR, ParallelRunExecutor, RunExecutor
 from ..experiment_config import ExperimentConfig
 from .output import PlotFormat
 
@@ -16,6 +17,10 @@ InstancePath = Annotated[
     ),
 ]
 RunCount = Annotated[int, typer.Option(min=1, help="Number of independent runs.")]
+WorkerCount = Annotated[
+    int,
+    typer.Option(min=1, help="Maximum concurrent searches. Use 1 for sequential runs."),
+]
 BaseSeed = Annotated[
     int, typer.Option(help="First seed in the deterministic sequence.")
 ]
@@ -38,6 +43,12 @@ Overwrite = Annotated[
 NoProgress = Annotated[
     bool, typer.Option("--no-progress", help="Hide the interactive progress bar.")
 ]
+
+
+def build_executor(workers: int) -> RunExecutor:
+    if workers == 1:
+        return DEFAULT_RUN_EXECUTOR
+    return ParallelRunExecutor(workers=workers)
 
 
 def build_experiment_config(

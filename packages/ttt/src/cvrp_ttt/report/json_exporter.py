@@ -14,6 +14,7 @@ def export_json(result: ExperimentResult, destination: Path) -> None:
         include={
             "instance": {"name", "optimal_cost", "vehicle_count", "capacity"},
             "config": True,
+            "workers": True,
             "runs": True,
         },
         indent=2,

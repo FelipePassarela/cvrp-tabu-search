@@ -53,6 +53,16 @@ O terminal mostra quantas buscas atingiram o alvo, esgotaram o tempo ou ficaram 
 
 Em terminais interativos, a barra avança a cada busca concluída e mostra o tempo decorrido, a estimativa de tempo restante e as contagens por resultado. A barra usa `stderr` e desaparece ao fim do experimento. Use `--no-progress` para ocultá-la e manter o resumo final em `stdout`.
 
+Por padrão, `--workers 1` executa as buscas em sequência. Para executar até quatro buscas simultâneas em processos separados, use o comando abaixo.
+
+```sh
+uv run --locked --package cvrp-ttt cvrp-ttt benchmarks/general/B-n31-k5.vrp --runs 8 --time-limit 1 --workers 4
+```
+
+O campo `workers` na raiz do JSON registra o limite configurado. A barra avança conforme as buscas terminam e o JSON mantém a ordem das sementes. Cada busca tem seu próprio prazo, contado a partir da construção da solução inicial. A criação dos processos e a espera na fila ficam fora desse prazo.
+
+Para comparar tempos até o alvo, mantenha o mesmo ambiente e número de workers. A disputa por CPU pode alterar o tempo de cada busca e o melhor custo observado até o prazo. Em buscas curtas, iniciar processos pode levar mais tempo do que a economia obtida com o paralelismo.
+
 Consulte as opções com `uv run --locked --package cvrp-ttt cvrp-ttt --help`. Também é possível usar `uv run --locked --package cvrp-ttt python -m cvrp_ttt` com os mesmos argumentos.
 
 ### Gráfico pela API Python

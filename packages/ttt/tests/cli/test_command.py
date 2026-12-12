@@ -71,6 +71,7 @@ def test_json_records_default_seeds(default_output: ExperimentOutput) -> None:
     report = default_output.directory / "sample.json"
     data = json.loads(report.read_text(encoding="utf-8"))
     assert data["config"]["base_seed"] == 42
+    assert data["workers"] == 1
     assert [run["seed"] for run in data["runs"]] == [42, 43]
 
 
@@ -134,6 +135,25 @@ def test_json_records_explicit_options(custom_output: ExperimentOutput) -> None:
     assert [run["seed"] for run in data["runs"]] == [-7, -8]
 
 
+def test_parallel_workers_report_seeds_in_configured_order(tmp_path: Path) -> None:
+    result = _run(_instance(tmp_path), "--workers", "2", "--base-seed", "-7")
+
+    assert result.returncode == 0, result.stderr
+    assert "Workers: 2" in result.stdout
+    assert "Target reached: 2/2" in result.stdout
+    report = tmp_path / "results" / "ttt" / "sample.json"
+    data = json.loads(report.read_text(encoding="utf-8"))
+    assert data["workers"] == 2
+    assert [run["seed"] for run in data["runs"]] == [-7, -8]
+
+
+def test_cli_rejects_zero_workers(tmp_path: Path) -> None:
+    result = _run(_instance(tmp_path), "--workers", "0")
+    assert result.returncode == 2
+    assert "--workers" in result.stderr
+    assert not (tmp_path / "results").exists()
+
+
 def test_cli_rejects_zero_runs(tmp_path: Path) -> None:
     path = _instance(tmp_path)
     result = _cli(tmp_path, path.name, "--runs", "0", "--time-limit", "1")
@@ -155,6 +175,7 @@ def test_help_lists_experiment_options(tmp_path: Path) -> None:
     for option in (
         "--base-seed",
         "--runs",
+        "--workers",
         "--time-limit",
         "--plot-format",
         "--overwrite",

@@ -41,7 +41,7 @@ def test_export_includes_only_instance_metadata_and_preserves_utf8(
     content = destination.read_text(encoding="utf-8")
     assert "São José-k2" in content
     report = json.loads(content)
-    assert set(report) == {"instance", "config", "runs"}
+    assert set(report) == {"instance", "config", "workers", "runs"}
     assert report["instance"] == {
         "name": "São José-k2",
         "optimal_cost": 24,
