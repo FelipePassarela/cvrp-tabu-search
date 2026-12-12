@@ -39,7 +39,21 @@ Informe uma instância `.vrp` com custo de referência, uma semente, o número d
 
 O comando usa a mesma instância e semente em todas as tentativas. A saída mostra a configuração vencedora no formato de opções de `cvrp-search` e seu gap percentual. Também é possível usar `uv run --locked --package cvrp-calibration python -m cvrp_calibration` com os mesmos argumentos.
 
-## Gráfico Time-to-Target
+## Time-to-Target
+
+Use uma instância com custo ótimo conhecido. O comando abaixo executa três buscas com limite de 0,2 segundo por busca.
+
+```sh
+uv run --locked --package cvrp-ttt cvrp-ttt benchmarks/general/A-n33-k5.vrp --runs 3 --time-limit 0.2
+```
+
+A opção `--base-seed` é opcional. O padrão é `42`, então o exemplo usa as sementes `42`, `43` e `44`. Para sementes iniciais negativas, a sequência é decrescente. As opções `--tabu-tenure-min` e `--tabu-tenure-max` controlam a duração tabu em iterações, com valores padrão de 1 e 15.
+
+O terminal mostra quantas buscas atingiram o alvo, esgotaram o tempo ou ficaram sem movimento admissível. O exemplo grava `results/ttt/A-n33-k5.json` e `results/ttt/A-n33-k5.png`. Use `--output-dir` para mudar o diretório e `--plot-format` para escolher entre `png`, `svg` e `pdf`. Se algum arquivo já existir, o comando só inicia o experimento com `--overwrite`.
+
+Consulte as opções com `uv run --locked --package cvrp-ttt cvrp-ttt --help`. Também é possível usar `uv run --locked --package cvrp-ttt python -m cvrp_ttt` com os mesmos argumentos.
+
+### Gráfico pela API Python
 
 O pacote `cvrp-ttt` gera o gráfico diretamente a partir de um experimento. Salve o exemplo em um arquivo Python na raiz do projeto e execute-o com `uv run --locked --package cvrp-ttt python exemplo.py`.
 
