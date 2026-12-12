@@ -1,34 +1,48 @@
 @startuml
 class TimeToTargetStop {
-    -_target_cost: int
-    -_time_limit_seconds: float
-    +target_elapsed_seconds: float | None
+    +target_cost: int
+    +time_limit_seconds: float
+    +reached_target(progress: SearchProgress): bool
     +should_stop(progress: SearchProgress): bool
+}
+
+class TimeToTargetObserver {
+    +target_elapsed_seconds: float | None
+    +on_progress(progress: SearchProgress)
 }
 
 package cvrp_core {
     abstract class StopCriterion {
         {abstract} should_stop(progress: SearchProgress): bool
     }
+    interface SearchObserver {
+        on_progress(progress: SearchProgress)
+    }
     class SearchProgress {
         best_cost: int
+        elapsed_seconds: float
+        completed_iterations: int
     }
     class TabuSearchConfig
     class TabuSearch {
-        solve(instance: Instance, seed=None): SearchResult | None
+        solve(instance: Instance, seed=None, observer=None): SearchResult | None
     }
 
     TabuSearch --> TabuSearchConfig : usa
     TabuSearchConfig o--> "1..*" StopCriterion : stop_criteria
-    TabuSearch ..> SearchProgress : atualiza
+    TabuSearch ..> SearchProgress : cria
+    TabuSearch ..> SearchObserver : notifica antes de avaliar a parada
+    SearchObserver ..> SearchProgress : recebe
     StopCriterion ..> SearchProgress : consulta
 }
 
 TimeToTargetStop --|> StopCriterion
+TimeToTargetObserver ..|> SearchObserver
+TimeToTargetObserver --> TimeToTargetStop : consulta o alvo e o prazo
 
-note left of TimeToTargetStop
-    A contagem começa na criação do critério.
-    O primeiro custo menor ou igual ao alvo
-    até o prazo, inclusive, define o tempo registrado.
+note left of TimeToTargetObserver
+    Cada execução tem seu próprio observador.
+    Ele registra o primeiro acerto até o prazo,
+    incluindo o tempo de construção da solução inicial.
 end note
 @enduml
