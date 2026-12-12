@@ -1,20 +1,25 @@
 from collections.abc import Callable
 
-from pydantic.dataclasses import dataclass as validated_dataclass
-
 from cvrp_core.search.instance import Instance
 
+from .execution import DEFAULT_RUN_EXECUTOR, RunExecutor
 from .experiment_config import ExperimentConfig
 from .experiment_result import ExperimentResult
 from .run_result import RunResult
 from .time_to_target_run import TimeToTargetRun
 
 
-@validated_dataclass(frozen=True)
 class TimeToTargetExperiment:
-    """Repeat a time-to-target search on one instance in configured seed order."""
+    """Report completions as they arrive and return runs in configured seed order."""
 
-    config: ExperimentConfig
+    def __init__(
+        self,
+        config: ExperimentConfig,
+        *,
+        executor: RunExecutor = DEFAULT_RUN_EXECUTOR,
+    ) -> None:
+        self.config = config
+        self._executor = executor
 
     def run(
         self,
@@ -27,7 +32,12 @@ class TimeToTargetExperiment:
             time_limit_seconds=self.config.time_limit_seconds,
         )
         runs = self._run_seeds(runner, instance, on_run_completed)
-        return ExperimentResult(instance=instance, config=self.config, runs=runs)
+        return ExperimentResult(
+            instance=instance,
+            config=self.config,
+            runs=runs,
+            workers=self._executor.workers,
+        )
 
     def _run_seeds(
         self,
@@ -35,11 +45,12 @@ class TimeToTargetExperiment:
         instance: Instance,
         on_run_completed: Callable[[RunResult], None] | None,
     ) -> tuple[RunResult, ...]:
+        seeds = self.config.seeds
         runs = []
-        for seed in self.config.seeds:
-            result = runner.run(instance, seed=seed)
+        for result in self._executor.execute(runner, instance, seeds):
             runs.append(result)
             if on_run_completed is not None:
                 on_run_completed(result)
 
+        runs.sort(key=lambda run: seeds.index(run.seed))
         return tuple(runs)

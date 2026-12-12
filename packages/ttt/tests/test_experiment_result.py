@@ -48,6 +48,12 @@ def test_requires_one_run_per_configured_seed(seeds: tuple[int, ...]) -> None:
         ExperimentResult(instance=_instance(), config=_config(n_runs=2), runs=runs)
 
 
+def test_requires_a_positive_worker_count() -> None:
+    run = RunResult(42, 1, 24, RunStatus.TARGET_REACHED)
+    with pytest.raises(ValidationError, match="workers"):
+        ExperimentResult(instance=_instance(), config=_config(), runs=(run,), workers=0)
+
+
 def test_requires_a_known_target() -> None:
     run = RunResult(42, 5, 30, RunStatus.TIMEOUT)
     with pytest.raises(ValidationError, match="optimal_cost"):

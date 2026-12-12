@@ -38,6 +38,7 @@ def test_seed_order_and_per_run_budget_survive_timeout(search_clock: Mock) -> No
 
     assert result.instance == instance
     assert result.config == config
+    assert result.workers == 1
     assert result.runs == (
         RunResult(-7, 2, 24, RunStatus.TARGET_REACHED),
         RunResult(-8, 5, 38, RunStatus.TIMEOUT),
@@ -94,6 +95,26 @@ def test_experiment_uses_configured_tenure_and_continues_after_exhaustion(
         RunResult(0, 2, 4, RunStatus.NO_ADMISSIBLE_MOVE),
         RunResult(1, 5, 4, RunStatus.TIMEOUT),
     )
+
+
+def test_notifications_follow_completion_but_results_follow_seed_order() -> None:
+    config = ExperimentConfig(
+        tenure=TabuTenure(1, 2), n_runs=3, base_seed=-7, time_limit_seconds=5
+    )
+    completions = [
+        RunResult(seed, 1, 24, RunStatus.TARGET_REACHED) for seed in (-9, -7, -8)
+    ]
+    executor = Mock(workers=2)
+    executor.execute.return_value = iter(completions)
+    received: list[RunResult] = []
+
+    result = TimeToTargetExperiment(config, executor=executor).run(
+        _instance(), on_run_completed=received.append
+    )
+
+    assert received == completions
+    assert [run.seed for run in result.runs] == [-7, -8, -9]
+    assert result.workers == 2
 
 
 def test_experiment_rejects_an_instance_without_a_known_optimum() -> None:

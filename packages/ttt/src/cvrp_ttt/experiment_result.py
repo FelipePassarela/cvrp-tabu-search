@@ -1,4 +1,4 @@
-from pydantic import ConfigDict
+from pydantic import ConfigDict, PositiveInt
 from pydantic.dataclasses import dataclass as validated_dataclass
 
 from cvrp_core.search.instance import Instance
@@ -14,6 +14,7 @@ class ExperimentResult:
     instance: Instance
     config: ExperimentConfig
     runs: tuple[RunResult, ...]
+    workers: PositiveInt = 1
 
     def __post_init__(self) -> None:
         target = self.instance.optimal_cost
