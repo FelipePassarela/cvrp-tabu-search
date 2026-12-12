@@ -10,7 +10,7 @@ Busca Tabu para o Problema de Roteamento de Veículos Capacitados (CVRP)
 [![ty](https://img.shields.io/badge/-ty-261230?style=flat)](https://docs.astral.sh/ty/)
 [![Import Linter na main](https://github.com/FelipePassarela/cvrp-tabu-search/actions/workflows/import-linter.yml/badge.svg?branch=main)](https://github.com/FelipePassarela/cvrp-tabu-search/actions/workflows/import-linter.yml)
 
-[Sobre o projeto](#-sobre-o-projeto) · [O problema](#-o-problema) · [Busca Tabu](#-busca-tabu) · [Arquitetura](#-arquitetura) · [Instalação](#-instalação) · [Execução](#-execução) · [Calibração](#-calibração) · [Time-to-Target](#-time-to-target) · [Desenvolvimento](#-desenvolvimento) · [Distribuição](#-distribuição)
+[Sobre o projeto](#-sobre-o-projeto) · [O problema](#-o-problema) · [Busca Tabu](#-busca-tabu) · [Arquitetura](#-arquitetura) · [Instalação](#-instalação) · [Execução](#-execução) · [Calibração](#-calibração) · [Time-to-Target](#-time-to-target) · [Desenvolvimento](#-desenvolvimento) · [Referências](#-referências) · [Autores](#-autores)
 
 </div>
 
@@ -160,9 +160,7 @@ Consulte o [guia de Time-to-Target](docs/time-to-target.md) para configurar o pa
 
 ## 💻 Desenvolvimento
 
-Os testes de cada pacote ficam em `packages/<pacote>/tests/`.
-
-Execute os testes com pytest. Use Ruff para lint e formatação e ty para checagem de tipos.
+Após a [instalação](#-instalação), execute as verificações na raiz do repositório.
 
 ```sh
 uv run --locked --all-packages pytest
@@ -172,16 +170,19 @@ uv run --locked --all-packages ty check
 uv run --locked --all-packages lint-imports --no-cache
 ```
 
-O Import Linter verifica se as três aplicações são independentes entre si e se o núcleo permanece livre de dependências das aplicações. O [GitHub Actions](.github/workflows/import-linter.yml) executa essa checagem nas PRs e nos pushes para `main`.
+O [guia de desenvolvimento](docs/development.md) explica como testar um pacote, ativar os hooks do Git e gerar as distribuições dos quatro pacotes.
 
-Ative os hooks em cada clone. O Ruff verifica o lint e a formatação dos arquivos preparados para commit. O ty analisa o projeto inteiro quando há alterações em código Python ou na configuração do ambiente. O pytest executa a suíte completa antes de o Git gravar um commit de merge local automático.
+## 📚 Referências
 
-```sh
-uv run --locked pre-commit install
-uv run --locked pre-commit run --all-files
-uv run --locked pre-commit run --all-files --hook-stage pre-merge-commit
-```
+- **CVRP** — [Problema de Roteamento de Veículos Capacitados](references/CVRP.pdf). Definição, formulação matemática e restrições do problema.
+- **Busca Tabu** — Gendreau, M. *An Introduction to Tabu Search*. Em Glover, F. e Kochenberger, G. A. (orgs.). [Handbook of Metaheuristics](references/Handbook_of_Metaheuristics_2003.pdf), cap. 2. Kluwer Academic Publishers, 2003.
+- **Instâncias** — [CVRPLIB](https://galgos.inf.puc-rio.br/cvrplib/index.php/en/instances). Conjuntos A e B de Augerat et al. e F de Fisher.
+- **Time-to-Target** — Aiex, R. M., Resende, M. G. C. e Ribeiro, C. C. [TTT plots: a perl program to create time-to-target plots](https://doi.org/10.1007/s11590-006-0031-4). *Optimization Letters*, 1, 355–366, 2007.
 
-## 📦 Distribuição
+Para uma introdução à Busca Tabu, consulte também os materiais de [André Gomes](references/Busca_Tabu.pdf) e de [Paulo E. G. Carvalho e João Vitor Camargo](references/BuscaTabu.pdf).
 
-Use `uv build --all-packages` para gerar os wheels e as distribuições de código-fonte em `dist/`.
+## 👥 Autores
+
+[@FelipePassarela](https://github.com/FelipePassarela) · [@LuizFNolasco](https://github.com/LuizFNolasco) · [@tiagomacsantos](https://github.com/tiagomacsantos)
+
+[Trabalho T2](references/Atividade-T2-2026-2.pdf) da disciplina de Meta-heurísticas, ministrada pela professora Maria Claudia Silva Boeres na Universidade Federal do Espírito Santo (UFES) em 2026/2.
