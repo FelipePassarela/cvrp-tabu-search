@@ -1,10 +1,34 @@
-# CVRP com busca tabu
+<div align="center">
 
-O repositório reúne experimentos de busca tabu para o Problema de Roteamento de Veículos Capacitados (CVRP).
+# 🚚 CVRP Tabu Search
 
-As instâncias adicionais estão em [`benchmarks/general/`](benchmarks/general/) e [`benchmarks/selected/`](benchmarks/selected/). O material de consulta está em [`references/`](references/).
+Busca Tabu para o Problema de Roteamento de Veículos Capacitados (CVRP)
 
-## Instalação
+[![Python 3.12 ou superior](https://img.shields.io/badge/Python-3.12%2B-3776AB?style=flat&logo=python&logoColor=white)](pyproject.toml)
+[![uv](https://img.shields.io/badge/-uv-DE5FE9?style=flat&logo=uv&logoColor=white)](https://docs.astral.sh/uv/)
+[![Ruff](https://img.shields.io/badge/-Ruff-261230?style=flat&logo=ruff)](https://docs.astral.sh/ruff/)
+[![ty](https://img.shields.io/badge/-ty-261230?style=flat)](https://docs.astral.sh/ty/)
+[![Import Linter na main](https://github.com/FelipePassarela/cvrp-tabu-search/actions/workflows/import-linter.yml/badge.svg?branch=main)](https://github.com/FelipePassarela/cvrp-tabu-search/actions/workflows/import-linter.yml)
+
+[Sobre o projeto](#-sobre-o-projeto) · [Instalação](#-instalação) · [Busca Tabu](#-busca-tabu) · [Calibração](#-calibração) · [Time-to-Target](#-time-to-target) · [Desenvolvimento](#-desenvolvimento) · [Distribuição](#-distribuição)
+
+</div>
+
+## 📖 Sobre o projeto
+
+No CVRP, uma frota de veículos parte de um depósito para atender clientes com demandas conhecidas. O objetivo é minimizar a distância total percorrida. Cada cliente deve ser visitado uma única vez, e cada veículo deve retornar ao depósito sem exceder sua capacidade de carga.
+
+Este projeto acadêmico implementa a Busca Tabu e oferece três comandos para investigar a qualidade das rotas e o tempo de busca.
+
+| Pergunta | Comando | Resultado |
+| --- | --- | --- |
+| Quais rotas a busca encontrou? | [`cvrp-search`](#-busca-tabu) | Rotas, custo total e diferença em relação ao ótimo conhecido, quando disponível. |
+| Quais parâmetros deram o menor gap percentual? | [`cvrp-calibration`](#-calibração) | Melhor configuração testada pelo Optuna para a instância e a semente escolhidas. |
+| Quanto tempo a busca leva para atingir o ótimo conhecido? | [`cvrp-ttt`](#-time-to-target) | Gráfico dos tempos até o alvo e resultados de cada execução em JSON. |
+
+Para uma primeira execução, siga as instruções de [instalação](#-instalação) e use a [instância incluída na CLI](packages/search/src/cvrp_search/data/). Há outras instâncias em [`benchmarks/general/`](benchmarks/general/) e [`benchmarks/selected/`](benchmarks/selected/). O [material de referência](references/) inclui o enunciado do trabalho e textos sobre CVRP e Busca Tabu.
+
+## 🚀 Instalação
 
 Na raiz do repositório, use o [uv](https://docs.astral.sh/uv/getting-started/installation/) para criar o ambiente com Python 3.12 e instalar os pacotes do workspace.
 
@@ -12,7 +36,7 @@ Na raiz do repositório, use o [uv](https://docs.astral.sh/uv/getting-started/in
 uv sync --locked --all-packages
 ```
 
-## Execução
+## 🧠 Busca Tabu
 
 ```sh
 uv run --locked --package cvrp-search cvrp-search --help
@@ -28,7 +52,7 @@ Use `--tabu-tenure-min` e `--tabu-tenure-max` para configurar o intervalo inclus
 
 O comando `cvrp` continua disponível como alias. Também é possível executar a CLI com `uv run --locked --package cvrp-search python -m cvrp_search`.
 
-## Calibração
+## 🔧 Calibração
 
 ```sh
 uv run --locked --package cvrp-calibration cvrp-calibration --help
@@ -39,7 +63,7 @@ Informe uma instância `.vrp` com custo de referência, uma semente, o número d
 
 O comando usa a mesma instância e semente em todas as tentativas. A saída mostra a configuração vencedora no formato de opções de `cvrp-search` e seu gap percentual. Também é possível usar `uv run --locked --package cvrp-calibration python -m cvrp_calibration` com os mesmos argumentos.
 
-## Time-to-Target
+## 🎯 Time-to-Target
 
 Use uma instância com custo ótimo conhecido. O comando abaixo executa três buscas com limite de 0,2 segundo por busca.
 
@@ -90,7 +114,7 @@ O alvo é o ótimo conhecido. Cada ponto representa uma execução que atingiu o
 
 Neste projeto, `n` inclui todas as tentativas. Execuções censuradas pelo prazo e as que ficaram sem movimentos admissíveis aparecem separadamente no rodapé e não geram pontos. O rodapé informa também a fração exata de acertos. Para obter uma figura vetorial, use a extensão `.svg` ou `.pdf`.
 
-## Desenvolvimento
+## 💻 Desenvolvimento
 
 Os pacotes têm metadados próprios e compartilham o `uv.lock` da raiz.
 
@@ -121,6 +145,6 @@ uv run --locked pre-commit run --all-files
 uv run --locked pre-commit run --all-files --hook-stage pre-merge-commit
 ```
 
-## Distribuição
+## 📦 Distribuição
 
 Use `uv build --all-packages` para gerar os wheels e as distribuições de código-fonte em `dist/`.
