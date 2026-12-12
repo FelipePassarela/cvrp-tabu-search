@@ -26,9 +26,11 @@ def _instance(
     return instance
 
 
-def test_initial_hit_includes_construction_time_and_preserves_seed() -> None:
-    clock = Mock(side_effect=[10.0, 10.5])
-    run = TimeToTargetRun(tenure=TabuTenure(1, 2), time_limit_seconds=5, clock=clock)
+def test_initial_hit_includes_construction_time_and_preserves_seed(
+    search_clock: Mock,
+) -> None:
+    search_clock.side_effect = [10.0, 10.5]
+    run = TimeToTargetRun(tenure=TabuTenure(1, 2), time_limit_seconds=5)
 
     result = run.run(_instance(12), seed=-7)
 
@@ -38,9 +40,11 @@ def test_initial_hit_includes_construction_time_and_preserves_seed() -> None:
     assert result.reached_target
 
 
-def test_repeated_runs_isolate_hits_and_ignore_improvements_after_timeout() -> None:
-    clock = Mock(side_effect=[10.0, 11.0, 15.0, 20.0, 21.0, 25.5])
-    run = TimeToTargetRun(tenure=TabuTenure(1, 1), time_limit_seconds=5, clock=clock)
+def test_repeated_runs_isolate_hits_and_ignore_improvements_after_timeout(
+    search_clock: Mock,
+) -> None:
+    search_clock.side_effect = [10.0, 11.0, 15.0, 20.0, 21.0, 25.5]
+    run = TimeToTargetRun(tenure=TabuTenure(1, 1), time_limit_seconds=5)
     instance = _instance(1, 2, 9, 10)
 
     hit = run.run(instance, seed=1)
@@ -55,9 +59,11 @@ def test_repeated_runs_isolate_hits_and_ignore_improvements_after_timeout() -> N
     assert not timeout.reached_target
 
 
-def test_timeout_before_initial_solution_has_no_observed_cost() -> None:
-    clock = Mock(side_effect=[10.0, 16.0])
-    run = TimeToTargetRun(tenure=TabuTenure(1, 1), time_limit_seconds=5, clock=clock)
+def test_timeout_before_initial_solution_has_no_observed_cost(
+    search_clock: Mock,
+) -> None:
+    search_clock.side_effect = [10.0, 16.0]
+    run = TimeToTargetRun(tenure=TabuTenure(1, 1), time_limit_seconds=5)
 
     result = run.run(_instance(12), seed=7)
 
@@ -66,11 +72,13 @@ def test_timeout_before_initial_solution_has_no_observed_cost() -> None:
     assert result.best_cost is None
 
 
-def test_seed_controls_whether_the_only_move_is_blocked_before_timeout() -> None:
+def test_seed_controls_whether_the_only_move_is_blocked_before_timeout(
+    search_clock: Mock,
+) -> None:
     # An unreachable reference cost keeps the search running while moves are available.
     instance = _instance(1, 2, optimal_cost=3, vehicle_count=1)
-    clock = Mock(side_effect=[10.0, 11.0, 12.0, 20.0, 21.0, 22.0, 25.0])
-    run = TimeToTargetRun(tenure=TabuTenure(0, 1), time_limit_seconds=5, clock=clock)
+    search_clock.side_effect = [10.0, 11.0, 12.0, 20.0, 21.0, 22.0, 25.0]
+    run = TimeToTargetRun(tenure=TabuTenure(0, 1), time_limit_seconds=5)
 
     blocked = run.run(instance, seed=0)
     unblocked = run.run(instance, seed=1)
@@ -83,9 +91,9 @@ def test_seed_controls_whether_the_only_move_is_blocked_before_timeout() -> None
     assert unblocked.best_cost == 4
 
 
-def test_ttt_replaces_default_iteration_limit() -> None:
-    clock = Mock(side_effect=range(63))
-    run = TimeToTargetRun(tenure=TabuTenure(0, 0), time_limit_seconds=61.5, clock=clock)
+def test_ttt_replaces_default_iteration_limit(search_clock: Mock) -> None:
+    search_clock.side_effect = range(63)
+    run = TimeToTargetRun(tenure=TabuTenure(0, 0), time_limit_seconds=61.5)
 
     result = run.run(_instance(1, 2, optimal_cost=3, vehicle_count=1), seed=7)
 

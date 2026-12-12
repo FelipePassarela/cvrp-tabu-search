@@ -1,4 +1,3 @@
-from collections.abc import Callable
 from random import Random
 from time import monotonic
 
@@ -23,7 +22,6 @@ class TabuSearch:
     """Minimize CVRP cost with a fixed tenure or an inclusive sampling range."""
 
     config: TabuSearchConfig
-    clock: Callable[[], float] = monotonic
 
     def solve(
         self,
@@ -36,7 +34,7 @@ class TabuSearch:
 
         Pass a seed to reproduce the tenure draws for this run.
         """
-        started_at = self.clock()
+        started_at = monotonic()
         state = self._initial_state(instance, started_at=started_at)
         if state is None:
             return None
@@ -56,19 +54,18 @@ class TabuSearch:
             if candidate is None:
                 break
 
-            state.accept(candidate, elapsed_seconds=self.clock() - started_at)
+            state.accept(candidate, elapsed_seconds=monotonic() - started_at)
 
         return state.result()
 
-    def _initial_state(
-        self, instance: Instance, *, started_at: float
-    ) -> SearchState | None:
+    @staticmethod
+    def _initial_state(instance: Instance, *, started_at: float) -> SearchState | None:
         solution = FirstFitSolutionGenerator.generate(instance)
         if solution is None:
             return None
 
         cost = SolutionEvaluator.evaluate(solution, instance.depot)
-        return SearchState(solution, cost, elapsed_seconds=self.clock() - started_at)
+        return SearchState(solution, cost, elapsed_seconds=monotonic() - started_at)
 
     def _should_stop(self, progress: SearchProgress) -> bool:
         return any(

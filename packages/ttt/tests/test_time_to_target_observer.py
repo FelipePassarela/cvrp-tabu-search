@@ -57,15 +57,18 @@ def test_only_hits_by_the_deadline_count(
     [((12,), 0, 0.5), ((1, 2, 9, 10), 1, 1.5)],
 )
 def test_observer_records_hits_even_when_iteration_limit_stops_search_first(
-    positions: tuple[int, ...], iterations: int, expected_elapsed: float
+    positions: tuple[int, ...],
+    iterations: int,
+    expected_elapsed: float,
+    search_clock: Mock,
 ) -> None:
     instance = _instance(positions=positions)
     stop = TimeToTargetStop(target_cost=24, time_limit_seconds=5)
     observer = TimeToTargetObserver(stop)
     config = TabuSearchConfig(stop_criteria=(IterationStop(iterations), stop))
-    clock = Mock(side_effect=[10.0, 10.5, 11.5])
+    search_clock.side_effect = [10.0, 10.5, 11.5]
 
-    result = TabuSearch(config, clock=clock).solve(instance, observer=observer)
+    result = TabuSearch(config).solve(instance, observer=observer)
 
     assert result is not None
     assert result.best_cost == 24
@@ -73,24 +76,24 @@ def test_observer_records_hits_even_when_iteration_limit_stops_search_first(
     assert observer.target_elapsed_seconds == expected_elapsed
 
 
-def test_timeout_stops_search_before_the_next_iteration() -> None:
+def test_timeout_stops_search_before_the_next_iteration(search_clock: Mock) -> None:
     stop = TimeToTargetStop(target_cost=24, time_limit_seconds=5)
     observer = TimeToTargetObserver(stop)
     config = TabuSearchConfig(stop_criteria=(stop,))
-    clock = Mock(side_effect=[10.0, 15.0])
+    search_clock.side_effect = [10.0, 15.0]
 
-    result = TabuSearch(config, clock=clock).solve(_instance(), observer=observer)
+    result = TabuSearch(config).solve(_instance(), observer=observer)
 
     assert result is not None
     assert result.completed_iterations == 0
     assert observer.target_elapsed_seconds is None
 
 
-def test_reusing_a_search_does_not_reuse_a_prior_hit() -> None:
+def test_reusing_a_search_does_not_reuse_a_prior_hit(search_clock: Mock) -> None:
     stop = TimeToTargetStop(target_cost=24, time_limit_seconds=5)
     config = TabuSearchConfig(stop_criteria=(stop,))
-    clock = Mock(side_effect=[10.0, 10.5, 11.5, 20.0, 26.0])
-    search = TabuSearch(config, clock=clock)
+    search_clock.side_effect = [10.0, 10.5, 11.5, 20.0, 26.0]
+    search = TabuSearch(config)
     first = TimeToTargetObserver(stop)
     second = TimeToTargetObserver(stop)
 

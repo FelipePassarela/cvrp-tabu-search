@@ -27,14 +27,14 @@ def _instance(
     return instance
 
 
-def test_seed_order_and_per_run_budget_survive_timeout() -> None:
+def test_seed_order_and_per_run_budget_survive_timeout(search_clock: Mock) -> None:
     config = ExperimentConfig(
         tenure=TabuTenure(1, 2), n_runs=3, base_seed=-7, time_limit_seconds=5
     )
-    clock = Mock(side_effect=[10, 11, 12, 20, 21, 26, 30, 31, 35])
+    search_clock.side_effect = [10, 11, 12, 20, 21, 26, 30, 31, 35]
     instance = _instance()
 
-    result = TimeToTargetExperiment(config, clock=clock).run(instance)
+    result = TimeToTargetExperiment(config).run(instance)
 
     assert result.instance == instance
     assert result.config == config
@@ -45,12 +45,14 @@ def test_seed_order_and_per_run_budget_survive_timeout() -> None:
     )
 
 
-def test_reusing_experiment_starts_with_the_same_seeds_and_fresh_results() -> None:
+def test_reusing_experiment_starts_with_the_same_seeds_and_fresh_results(
+    search_clock: Mock,
+) -> None:
     config = ExperimentConfig(
         tenure=TabuTenure(1, 1), n_runs=1, base_seed=42, time_limit_seconds=5
     )
-    clock = Mock(side_effect=[10, 11, 12, 20, 26])
-    experiment = TimeToTargetExperiment(config, clock=clock)
+    search_clock.side_effect = [10, 11, 12, 20, 26]
+    experiment = TimeToTargetExperiment(config)
 
     first = experiment.run(_instance())
     second = experiment.run(_instance())
@@ -59,15 +61,17 @@ def test_reusing_experiment_starts_with_the_same_seeds_and_fresh_results() -> No
     assert second.runs == (RunResult(42, 5, None, RunStatus.TIMEOUT),)
 
 
-def test_experiment_uses_configured_tenure_and_continues_after_exhaustion() -> None:
+def test_experiment_uses_configured_tenure_and_continues_after_exhaustion(
+    search_clock: Mock,
+) -> None:
     # With an unreachable target, the first tenure draw decides if inversion can repeat.
     instance = _instance((1, 2), optimal_cost=3, vehicle_count=1)
     config = ExperimentConfig(
         tenure=TabuTenure(0, 1), n_runs=2, base_seed=0, time_limit_seconds=5
     )
-    clock = Mock(side_effect=[10, 11, 12, 20, 21, 22, 25])
+    search_clock.side_effect = [10, 11, 12, 20, 21, 22, 25]
 
-    result = TimeToTargetExperiment(config, clock=clock).run(instance)
+    result = TimeToTargetExperiment(config).run(instance)
 
     assert result.runs == (
         RunResult(0, 2, 4, RunStatus.NO_ADMISSIBLE_MOVE),

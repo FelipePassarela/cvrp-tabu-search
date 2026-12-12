@@ -18,13 +18,15 @@ class _History:
         self.entries.append(progress)
 
 
-def test_observer_receives_initial_and_final_progress_once_per_run() -> None:
+def test_observer_receives_initial_and_final_progress_once_per_run(
+    search_clock: Mock,
+) -> None:
     instance = _make_instance(
         (1, 0), (2, 0), (9, 0), (10, 0), capacity=3, vehicle_count=2
     )
     config = TabuSearchConfig(stop_criteria=(IterationStop(1),))
-    clock = Mock(side_effect=[10.0, 10.5, 12.0, 20.0, 20.5, 22.0])
-    search = TabuSearch(config, clock=clock)
+    search_clock.side_effect = [10.0, 10.5, 12.0, 20.0, 20.5, 22.0]
+    search = TabuSearch(config)
     first = _History()
     second = _History()
 

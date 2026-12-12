@@ -1,6 +1,3 @@
-from collections.abc import Callable
-from time import monotonic
-
 from pydantic import ConfigDict, PositiveFloat, validate_call
 from pydantic.dataclasses import dataclass as validated_dataclass
 
@@ -18,7 +15,6 @@ class TimeToTargetRun:
 
     tenure: TabuTenure
     time_limit_seconds: PositiveFloat
-    clock: Callable[[], float] = monotonic
 
     @validate_call(config=ConfigDict(strict=True))
     def run(self, instance: Instance, *, seed: int) -> RunResult:
@@ -28,7 +24,7 @@ class TimeToTargetRun:
         stop = TimeToTargetStop(instance.optimal_cost, self.time_limit_seconds)
         observer = TimeToTargetObserver(stop)
         config = TabuSearchConfig(tenure=self.tenure, stop_criteria=(stop,))
-        search = TabuSearch(config, clock=self.clock)
+        search = TabuSearch(config)
 
         if search.solve(instance, seed=seed, observer=observer) is None:
             raise ValueError("First Fit cannot construct an initial solution.")
