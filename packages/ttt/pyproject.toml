@@ -5,7 +5,9 @@ description = "Time-to-target experiments for CVRP tabu search"
 requires-python = ">=3.12"
 dependencies = [
     "cvrp-core",
+    "matplotlib>=3.9",
     "pydantic>=2.14.4",
+    "seaborn>=0.13.2",
 ]
 
 [tool.uv.sources]
