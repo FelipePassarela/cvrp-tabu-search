@@ -7,6 +7,7 @@ from cvrp_core.search.instance import Instance
 from cvrp_core.search.instance_factory import load_instance
 from cvrp_core.search.stop_criteria import IterationStop, StagnationStop
 from cvrp_core.search.tabu import (
+    DEFAULT_MAX_ITERATIONS,
     DEFAULT_TABU_TENURE,
     TabuSearch,
     TabuSearchConfig,
@@ -30,7 +31,7 @@ app = typer.Typer(add_completion=False)
 @app.command()
 def run(
     path: InstancePath = DEFAULT_INSTANCE_PATH,
-    max_iterations: IterationLimit = 60,
+    max_iterations: IterationLimit = DEFAULT_MAX_ITERATIONS,
     stagnation_limit: StagnationLimit = 30,
     tabu_tenure_min: TabuTenureMinimum = DEFAULT_TABU_TENURE.minimum,
     tabu_tenure_max: TabuTenureMaximum = DEFAULT_TABU_TENURE.maximum,
@@ -73,7 +74,7 @@ def _build_search_config(
         ) from error
 
     return TabuSearchConfig(
-        iteration_stop=iteration_stop, tenure=tenure, stop_criteria=(stagnation_stop,)
+        tenure=tenure, stop_criteria=(iteration_stop, stagnation_stop)
     )
 
 

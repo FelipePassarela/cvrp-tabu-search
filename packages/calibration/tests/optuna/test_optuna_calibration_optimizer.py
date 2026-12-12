@@ -19,7 +19,7 @@ def test_minimizes_the_gap_and_reproduces_trials_when_reusing_the_optimizer() ->
     evaluated_trials: list[tuple[TabuSearchConfig, float]] = []
 
     def evaluate(config: TabuSearchConfig) -> float:
-        gap = 0.5 - 0.1 * config.iteration_stop.max_iterations
+        gap = 0.5 - 0.1 * config.tenure.minimum
         evaluated_trials.append((config, gap))
         return gap
 

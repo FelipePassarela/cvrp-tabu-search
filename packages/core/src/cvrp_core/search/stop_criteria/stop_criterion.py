@@ -6,4 +6,7 @@ from ..search_progress import SearchProgress
 class StopCriterion(ABC):
     @abstractmethod
     def should_stop(self, progress: SearchProgress) -> bool:
-        """Return whether the search should end before the next iteration."""
+        """Decide whether to stop without side effects.
+
+        Evaluation may short-circuit. Use a SearchObserver to record progress.
+        """

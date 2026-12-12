@@ -46,8 +46,8 @@ def rectangle_instance() -> Instance:
 def test_evaluates_each_configuration_on_the_same_instance_and_seed(
     rectangle_instance: Instance, monkeypatch: pytest.MonkeyPatch
 ) -> None:
-    initial_route_config = TabuSearchConfig(iteration_stop=IterationStop(0))
-    improvement_config = TabuSearchConfig(iteration_stop=IterationStop(1))
+    initial_route_config = TabuSearchConfig(stop_criteria=(IterationStop(0),))
+    improvement_config = TabuSearchConfig(stop_criteria=(IterationStop(1),))
     optimizer = _FixedConfigurations(initial_route_config, improvement_config)
     calibration = Calibration(n_trials=2, optimizer=optimizer)
     calls: list[tuple[TabuSearchConfig, Instance, int | None]] = []
@@ -98,7 +98,7 @@ def test_reports_that_first_fit_cannot_construct_a_solution(
     rectangle_instance: Instance,
 ) -> None:
     instance = replace(rectangle_instance, capacity=1)
-    config = TabuSearchConfig(iteration_stop=IterationStop(1))
+    config = TabuSearchConfig(stop_criteria=(IterationStop(1),))
     calibration = Calibration(n_trials=1, optimizer=_FixedConfigurations(config))
 
     with pytest.raises(

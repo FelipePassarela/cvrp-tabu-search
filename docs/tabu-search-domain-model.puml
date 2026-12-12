@@ -1,7 +1,7 @@
 @startuml
 
 object "TabuSearch" as tabu {
-    solve(instance, seed=None): SearchResult | None
+    solve(instance, seed=None, observer=None): SearchResult | None
 }
 object "TabuSearchConfig" as config
 object "SearchResult" as result {
@@ -9,6 +9,7 @@ object "SearchResult" as result {
     completed_iterations: int
 }
 object "Instance" as inst {
+    name: str | None
     capacity: int
     vehicle_count: int
 }
@@ -18,6 +19,9 @@ object "InversionMove" as invmo
 object "ReallocationMove" as remo
 object "ExchangeMove" as smove
 object "Neighbourhood" as neigh
+object "Candidate" as candidate {
+    cost: int
+}
 
 object "TabuMemory" as tlist {
     register(keys, iteration, tenure)
@@ -37,7 +41,11 @@ object "IterationStop" as istop {
 object "StagnationStop" as stagstop {
     stagnation_limit: int
 }
+object "SearchObserver" as observer {
+    on_progress(progress: SearchProgress)
+}
 object "SearchProgress" as progress {
+    elapsed_seconds: float
     best_cost: int
     completed_iterations: int
     iterations_without_improvement: int
@@ -75,13 +83,17 @@ move ..> sol : altera
 neigh o-- move : cria e retorna\nadmissiveis
 tabu ..> move : avalia
 tabu ..> neigh : consulta
+tabu ..> candidate : seleciona por iteração
+candidate --> "1" sol : solução vizinha
+candidate --> "0..*" tkey : chaves a registrar
 
 istop --|> stop
 stagstop --|> stop
 stop ..> progress : consulta
 tabu ..> progress : atualiza
-config --> "0..*" stop : critérios adicionais
-config --> "1" istop : limita iterações
+tabu ..> observer : notifica
+observer ..> progress : recebe
+config --> "1..*" stop : critérios de parada
 
 rote o-- "0..*" client
 vehi --> rote

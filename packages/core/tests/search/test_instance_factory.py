@@ -49,6 +49,17 @@ def test_load_instance_reads_every_client_from_a_project_file(path: Path) -> Non
     assert len(instance.clients) == node_count - 1
 
 
+def test_load_instance_preserves_the_declared_name_when_file_is_renamed(
+    tmp_path: Path,
+) -> None:
+    path = tmp_path / "renamed.vrp"
+    path.write_text(_REORDERED_VRP, encoding="utf-8")
+
+    instance = load_instance(path)
+
+    assert instance.name == "reordered-k2"
+
+
 def test_load_instance_keeps_the_depot_separate_from_clients(
     tmp_path: Path,
 ) -> None:

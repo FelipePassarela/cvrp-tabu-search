@@ -53,9 +53,11 @@ def test_sample_fixed_values_configures_search_with_tabu_disabled() -> None:
     study.tell(trial, 0.0)
 
     assert config == TabuSearchConfig(
-        iteration_stop=IterationStop(max_iterations=0),
         tenure=TabuTenure(0, 0),
-        stop_criteria=(StagnationStop(stagnation_limit=10),),
+        stop_criteria=(
+            IterationStop(max_iterations=0),
+            StagnationStop(stagnation_limit=10),
+        ),
     )
 
 

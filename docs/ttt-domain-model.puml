@@ -1,0 +1,107 @@
+@startuml
+class TimeToTargetExperiment {
+    +run(instance: Instance): ExperimentResult
+}
+
+class ExperimentConfig {
+    +n_runs: int
+    +base_seed: int
+    +time_limit_seconds: float
+    +seeds: range
+}
+
+class ExperimentResult
+
+class TimeToTargetRun {
+    +tenure: TabuTenure
+    +time_limit_seconds: float
+    +run(instance: Instance, seed: int): RunResult
+}
+
+class RunResult {
+    +seed: int
+    +elapsed_seconds: float
+    +best_cost: int | None
+    +reached_target: bool
+}
+
+enum RunStatus {
+    TARGET_REACHED
+    TIMEOUT
+    NO_ADMISSIBLE_MOVE
+}
+
+class TimeToTargetStop {
+    +target_cost: int
+    +time_limit_seconds: float
+    +reached_target(progress: SearchProgress): bool
+    +should_stop(progress: SearchProgress): bool
+}
+
+class TimeToTargetObserver {
+    +target_elapsed_seconds: float | None
+    +on_progress(progress: SearchProgress)
+    +result(seed: int): RunResult
+}
+
+package cvrp_core {
+    class Instance {
+        optimal_cost: int | None
+    }
+    class TabuTenure
+    abstract class StopCriterion {
+        {abstract} should_stop(progress: SearchProgress): bool
+    }
+    interface SearchObserver {
+        on_progress(progress: SearchProgress)
+    }
+    class SearchProgress {
+        best_cost: int
+        elapsed_seconds: float
+        completed_iterations: int
+    }
+    class TabuSearchConfig
+    class TabuSearch {
+        solve(instance: Instance, seed=None, observer=None): SearchResult | None
+    }
+
+    TabuSearch --> TabuSearchConfig : usa
+    TabuSearchConfig --> TabuTenure : tenure
+    TabuSearchConfig o--> "1..*" StopCriterion : stop_criteria
+    TabuSearch ..> SearchProgress : cria
+    TabuSearch ..> SearchObserver : notifica antes de avaliar a parada
+    SearchObserver ..> SearchProgress : recebe
+    StopCriterion ..> SearchProgress : consulta
+}
+
+TimeToTargetExperiment --> "1" ExperimentConfig : config
+TimeToTargetExperiment ..> Instance : recebe uma por experimento
+TimeToTargetExperiment ..> TimeToTargetRun : executa uma vez por semente
+TimeToTargetExperiment ..> ExperimentResult : retorna
+ExperimentConfig --> "1" TabuTenure : tenure
+ExperimentResult --> "1" ExperimentConfig : config
+ExperimentResult --> "1" Instance : instance
+ExperimentResult "1" *-- "1..*" RunResult : runs
+
+note left of ExperimentResult
+    Cada semente da configuração corresponde
+    a uma execução da mesma instância.
+end note
+
+TimeToTargetRun ..> Instance : obtém o ótimo
+TimeToTargetRun ..> TimeToTargetStop : cria com o ótimo e o prazo
+TimeToTargetRun ..> TimeToTargetObserver : cria por execução
+TimeToTargetRun ..> TabuSearch : executa com a semente
+TimeToTargetRun ..> RunResult : retorna
+TimeToTargetObserver ..> RunResult : produz
+RunResult --> RunStatus : status
+TimeToTargetStop --|> StopCriterion
+TimeToTargetObserver ..|> SearchObserver
+TimeToTargetObserver --> TimeToTargetStop : consulta o alvo e o prazo
+
+note left of TimeToTargetObserver
+    Cada execução tem seu próprio observador.
+    Ele registra o primeiro acerto até o prazo,
+    incluindo o tempo de construção da solução inicial.
+end note
+@enduml
