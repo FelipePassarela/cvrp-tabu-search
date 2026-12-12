@@ -251,6 +251,7 @@ dependencies = [
     { name = "matplotlib" },
     { name = "pydantic" },
     { name = "seaborn" },
+    { name = "typer" },
 ]
 
 [package.metadata]
@@ -259,6 +260,7 @@ requires-dist = [
     { name = "matplotlib", specifier = ">=3.9" },
     { name = "pydantic", specifier = ">=2.14.4" },
     { name = "seaborn", specifier = ">=0.13.2" },
+    { name = "typer", specifier = ">=0.29.2" },
 ]
 
 [[package]]
