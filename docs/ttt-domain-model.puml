@@ -1,4 +1,23 @@
 @startuml
+class TimeToTargetRun {
+    +tenure: TabuTenure
+    +time_limit_seconds: float
+    +run(instance: Instance, seed: int): RunResult
+}
+
+class RunResult {
+    +seed: int
+    +elapsed_seconds: float
+    +best_cost: int | None
+    +reached_target: bool
+}
+
+enum RunStatus {
+    TARGET_REACHED
+    TIMEOUT
+    NO_ADMISSIBLE_MOVE
+}
+
 class TimeToTargetStop {
     +target_cost: int
     +time_limit_seconds: float
@@ -9,9 +28,14 @@ class TimeToTargetStop {
 class TimeToTargetObserver {
     +target_elapsed_seconds: float | None
     +on_progress(progress: SearchProgress)
+    +result(seed: int): RunResult
 }
 
 package cvrp_core {
+    class Instance {
+        optimal_cost: int | None
+    }
+    class TabuTenure
     abstract class StopCriterion {
         {abstract} should_stop(progress: SearchProgress): bool
     }
@@ -29,6 +53,7 @@ package cvrp_core {
     }
 
     TabuSearch --> TabuSearchConfig : usa
+    TabuSearchConfig --> TabuTenure : tenure
     TabuSearchConfig o--> "1..*" StopCriterion : stop_criteria
     TabuSearch ..> SearchProgress : cria
     TabuSearch ..> SearchObserver : notifica antes de avaliar a parada
@@ -36,6 +61,13 @@ package cvrp_core {
     StopCriterion ..> SearchProgress : consulta
 }
 
+TimeToTargetRun ..> Instance : obtém o ótimo
+TimeToTargetRun ..> TimeToTargetStop : cria com o ótimo e o prazo
+TimeToTargetRun ..> TimeToTargetObserver : cria por execução
+TimeToTargetRun ..> TabuSearch : executa com a semente
+TimeToTargetRun ..> RunResult : retorna
+TimeToTargetObserver ..> RunResult : produz
+RunResult --> RunStatus : status
 TimeToTargetStop --|> StopCriterion
 TimeToTargetObserver ..|> SearchObserver
 TimeToTargetObserver --> TimeToTargetStop : consulta o alvo e o prazo

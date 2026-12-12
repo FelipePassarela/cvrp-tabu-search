@@ -19,6 +19,15 @@ def _instance(positions: tuple[int, ...] = (1, 2, 9, 10)) -> Instance:
     return instance
 
 
+def test_cannot_report_a_run_before_observing_the_initial_solution() -> None:
+    observer = TimeToTargetObserver(
+        TimeToTargetStop(target_cost=24, time_limit_seconds=5)
+    )
+
+    with pytest.raises(RuntimeError, match="progress"):
+        observer.result(seed=1)
+
+
 def test_observer_keeps_the_first_hit_even_if_the_search_continues() -> None:
     stop = TimeToTargetStop(target_cost=24, time_limit_seconds=5)
     observer = TimeToTargetObserver(stop)
