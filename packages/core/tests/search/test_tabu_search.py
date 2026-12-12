@@ -94,6 +94,18 @@ def test_selects_the_best_feasible_neighbor_across_routes() -> None:
     assert visit_orders == [[2, 3], [4, 5]]
 
 
+def test_equal_cost_neighbors_keep_the_first_improving_move() -> None:
+    instance = _make_instance((1, 0), (4, 0), (2, 0), (3, 0), capacity=4)
+    config = TabuSearchConfig(stop_criteria=(IterationStop(1),))
+
+    result = TabuSearch(config).solve(instance)
+
+    # Both (1, 2, 4, 3) and (1, 4, 3, 2) cost 8. The former is generated first.
+    assert result is not None
+    assert result.best_cost == 8
+    assert [client.coord_x for client in result.best_solution.routes[0]] == [1, 2, 4, 3]
+
+
 def test_accepts_a_tabu_inversion_when_it_improves_the_global_best() -> None:
     instance = _make_instance((1, 1), (-3, 2), (-1, -3), (2, 2), (3, -2), capacity=5)
     tenure = TabuTenure(minimum=5, maximum=5)

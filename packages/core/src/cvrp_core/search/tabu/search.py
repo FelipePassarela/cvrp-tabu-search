@@ -7,13 +7,11 @@ from pydantic.dataclasses import dataclass as validated_dataclass
 from ...domain import Depot
 from ..first_fit_solution_generator import FirstFitSolutionGenerator
 from ..instance import Instance
-from ..moves import Move, Neighbourhood
 from ..moves.tabu_keys import TabuKey
 from ..search_observer import SearchObserver
 from ..search_progress import SearchProgress
-from ..solution import Solution
 from ..solution_evaluator import SolutionEvaluator
-from ._candidate import Candidate
+from ._candidate import Candidate, select_candidate
 from ._search_state import SearchState
 from .config import TabuSearchConfig
 from .memory import TabuMemory
@@ -86,7 +84,7 @@ class TabuSearch:
     ) -> Candidate | None:
         iteration = state.progress.completed_iterations + 1
         tabu_memory.discard_expired(iteration=iteration)
-        candidate = self._select_candidate(
+        candidate = select_candidate(
             state.current_solution,
             depot,
             tabu_memory,
@@ -101,37 +99,3 @@ class TabuSearch:
             )
 
         return candidate
-
-    @staticmethod
-    def _select_candidate(
-        solution: Solution,
-        depot: Depot,
-        tabu_memory: TabuMemory[TabuKey],
-        *,
-        iteration: int,
-        best_cost: int,
-    ) -> Candidate | None:
-        best_candidate = None
-        for move in Neighbourhood.generate_moves(solution):
-            neighbor, cost = TabuSearch._evaluate_neighbor(solution, depot, move)
-            if best_candidate is not None and cost >= best_candidate.cost:
-                continue
-
-            keys = move.tabu_keys(solution)
-            improves_global_best = cost < best_cost
-            if not improves_global_best and tabu_memory.is_tabu(
-                keys.to_check, iteration=iteration
-            ):
-                continue
-
-            best_candidate = Candidate(neighbor, cost, keys.to_register)
-        return best_candidate
-
-    @staticmethod
-    def _evaluate_neighbor(
-        solution: Solution, depot: Depot, move: Move
-    ) -> tuple[Solution, int]:
-        neighbor = solution.copy()
-        move.apply(neighbor)
-        cost = SolutionEvaluator.evaluate(neighbor, depot)
-        return neighbor, cost
