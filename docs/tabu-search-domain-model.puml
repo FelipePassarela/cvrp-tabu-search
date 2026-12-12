@@ -9,6 +9,7 @@ object "SearchResult" as result {
     completed_iterations: int
 }
 object "Instance" as inst {
+    name: str | None
     capacity: int
     vehicle_count: int
 }

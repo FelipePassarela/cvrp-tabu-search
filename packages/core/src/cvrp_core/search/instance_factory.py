@@ -122,12 +122,15 @@ def _build_instance(
 ) -> Instance:
     depot_x, depot_y = coordinates[depot_id]
     depot = Depot(id=depot_id, coord_x=depot_x, coord_y=depot_y)
+    name = header.get("NAME", "")
     instance = Instance(
+        name=name,
         depot=depot,
         capacity=_read_capacity(header),
-        vehicle_count=_read_vehicle_count(header),
+        vehicle_count=_read_vehicle_count(name),
         optimal_cost=_read_optimal_cost(header),
     )
+
     for node_id, (x, y) in coordinates.items():
         if node_id == depot_id:
             continue
@@ -145,8 +148,8 @@ def _read_capacity(header: _VrpHeader) -> int:
     return int(declared_capacity)
 
 
-def _read_vehicle_count(header: _VrpHeader) -> int:
-    fleet_suffix = re.search(r"-k(\d+)$", header.get("NAME", ""))
+def _read_vehicle_count(name: str) -> int:
+    fleet_suffix = re.search(r"-k(\d+)$", name)
     if fleet_suffix is None:
         raise ValueError("NAME must end in -kN to specify the vehicle count.")
     return int(fleet_suffix.group(1))
