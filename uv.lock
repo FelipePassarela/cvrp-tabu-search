@@ -221,6 +221,11 @@ requires-dist = [
 name = "cvrp-tabu-search"
 version = "0.1.0"
 source = { virtual = "." }
+dependencies = [
+    { name = "cvrp-calibration" },
+    { name = "cvrp-search" },
+    { name = "cvrp-ttt" },
+]
 
 [package.dev-dependencies]
 dev = [
@@ -232,6 +237,11 @@ dev = [
 ]
 
 [package.metadata]
+requires-dist = [
+    { name = "cvrp-calibration", editable = "packages/calibration" },
+    { name = "cvrp-search", editable = "packages/search" },
+    { name = "cvrp-ttt", editable = "packages/ttt" },
+]
 
 [package.metadata.requires-dev]
 dev = [

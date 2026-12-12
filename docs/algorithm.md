@@ -107,8 +107,8 @@ O [laço da busca](../packages/core/src/cvrp_core/search/tabu/search.py) verific
 Após a [instalação](../README.md#-instalação), execute os dois comandos na raiz do repositório usando a instância padrão [A-n32-k5](../packages/search/src/cvrp_search/data/A-n32-k5.vrp).
 
 ```sh
-uv run --locked --package cvrp-search cvrp-search --max-iterations 0 --seed 1
-uv run --locked --package cvrp-search cvrp-search --max-iterations 1 --seed 1
+uv run cvrp-search --max-iterations 0 --seed 1
+uv run cvrp-search --max-iterations 1 --seed 1
 ```
 
 | Rota | Solução inicial | Após a troca | Carga inicial → final |

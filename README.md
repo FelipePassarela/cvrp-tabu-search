@@ -56,13 +56,16 @@ Consulte a [formulação do CVRP e o pseudocódigo da Busca Tabu](docs/algorithm
 
 ## 🧩 Arquitetura
 
-As três aplicações usam a mesma implementação da Busca Tabu. Cada seta aponta para o pacote do [workspace uv](pyproject.toml) do qual a aplicação depende.
+A [raiz do workspace](pyproject.toml) reúne as três aplicações. Elas compartilham a implementação da Busca Tabu em `cvrp-core`. As setas indicam as dependências diretas.
 
 ```mermaid
 flowchart TD
-    search["cvrp-search"] --> core["cvrp-core"]
-    calibration["cvrp-calibration"] --> core
-    ttt["cvrp-ttt"] --> core
+    root["cvrp-tabu-search"] --> search["cvrp-search"]
+    root --> calibration["cvrp-calibration"]
+    root --> ttt["cvrp-ttt"]
+    search --> core["cvrp-core"]
+    calibration --> core
+    ttt --> core
 ```
 
 | Pacote | Responsabilidade |
@@ -76,20 +79,22 @@ O [guia de arquitetura](docs/architecture.md) mostra como cada aplicação confi
 
 ## 🚀 Instalação
 
-Instale o [uv](https://docs.astral.sh/uv/getting-started/installation/) e execute os comandos na raiz do repositório. Os pacotes exigem Python 3.12 ou superior. O [`.python-version`](.python-version) seleciona a versão 3.12 para desenvolvimento. Os exemplos foram testados com uv 0.8.18, a mesma versão usada no [GitHub Actions](.github/workflows/import-linter.yml).
+Instale o [uv](https://docs.astral.sh/uv/getting-started/installation/) e execute os comandos na raiz do repositório. Você pode ir direto à [primeira busca](#-execução). O primeiro `uv run` cria a `.venv` e instala os quatro pacotes do workspace e suas dependências.
+
+Para preparar o ambiente antes de abrir o projeto no editor, execute este comando opcional.
 
 ```sh
-uv sync --locked --all-packages
+uv sync
 ```
 
-O comando prepara o ambiente `.venv` com os quatro pacotes e as versões do [`uv.lock`](uv.lock). Use `uv run` para executar os exemplos sem ativar o ambiente manualmente.
+Os pacotes exigem Python 3.12 ou superior. O [`.python-version`](.python-version) seleciona a versão 3.12 para desenvolvimento. Os exemplos foram testados com uv 0.8.18, a mesma versão usada no [GitHub Actions](.github/workflows/import-linter.yml).
 
 ## 🔎 Execução
 
 Para a primeira busca, use a instância incluída no pacote e fixe a semente para reproduzir os sorteios da duração tabu.
 
 ```sh
-uv run --locked --package cvrp-search cvrp-search --seed 1
+uv run cvrp-search --seed 1
 ```
 
 Com os demais parâmetros nos valores padrão, a busca em `A-n32-k5.vrp` produziu a seguinte saída.
@@ -120,19 +125,21 @@ Use limites iguais para fixar a duração tabu ou ambos em zero para desativar o
 Para escolher outra instância, passe o caminho do arquivo [`.vrp`](docs/algorithm.md#formato-das-instâncias) logo após o comando.
 
 ```sh
-uv run --locked --package cvrp-search cvrp-search benchmarks/general/A-n33-k5.vrp --seed 1
+uv run cvrp-search benchmarks/general/A-n33-k5.vrp --seed 1
 ```
 
 <details>
 <summary>Ajuda e formas alternativas de execução</summary>
 
 ```sh
-uv run --locked --package cvrp-search cvrp-search --help
-uv run --locked --package cvrp-calibration cvrp-calibration --help
-uv run --locked --package cvrp-ttt cvrp-ttt --help
+uv run cvrp-search --help
+uv run cvrp-calibration --help
+uv run cvrp-ttt --help
 ```
 
-O comando `cvrp` é um alias de `cvrp-search`. Após `--package PACOTE`, também é possível substituir o comando por `python -m cvrp_search`, `python -m cvrp_calibration` ou `python -m cvrp_ttt`, conforme o pacote escolhido.
+O comando `uv run cvrp` é um atalho para `uv run cvrp-search`. Também é possível executar os módulos com `uv run python -m cvrp_search`, `uv run python -m cvrp_calibration` ou `uv run python -m cvrp_ttt`.
+
+Para instalar apenas as dependências de uma aplicação em um ambiente novo, consulte o [guia de desenvolvimento](docs/development.md#execução-seletiva).
 
 </details>
 
@@ -141,7 +148,7 @@ O comando `cvrp` é um alias de `cvrp-search`. Após `--package PACOTE`, também
 O Optuna compara configurações pelo gap percentual em uma instância com custo de referência. O exemplo testa três configurações com a semente 7.
 
 ```sh
-uv run --locked --package cvrp-calibration cvrp-calibration benchmarks/general/A-n33-k5.vrp --seed 7 --trials 3 --max-iterations 10 20 --stagnation-limit 5 10 --tabu-tenure-min 1 4 --tabu-tenure-max 4 8
+uv run cvrp-calibration benchmarks/general/A-n33-k5.vrp --seed 7 --trials 3 --max-iterations 10 20 --stagnation-limit 5 10 --tabu-tenure-min 1 4 --tabu-tenure-max 4 8
 ```
 
 A configuração vencedora obteve **21,18% de gap** nesse exemplo. O [guia de calibração](docs/calibration.md) explica as faixas de busca e mostra como reproduzir o resultado com `cvrp-search`.
@@ -151,7 +158,7 @@ A configuração vencedora obteve **21,18% de gap** nesse exemplo. O [guia de ca
 Para medir o tempo até o ótimo conhecido, execute três buscas com prazo de 0,2 segundo **por busca**.
 
 ```sh
-uv run --locked --package cvrp-ttt cvrp-ttt benchmarks/general/A-n33-k5.vrp --runs 3 --time-limit 0.2 --output-dir results/exemplo-ttt
+uv run cvrp-ttt benchmarks/general/A-n33-k5.vrp --runs 3 --time-limit 0.2 --output-dir results/exemplo-ttt
 ```
 
 O comando grava `A-n33-k5.json` e `A-n33-k5.png` em `results/exemplo-ttt/`. O prazo curto serve para testar o fluxo e pode terminar sem acertos. Para repetir o teste, escolha outro diretório ou use `--overwrite` para substituir os arquivos.
@@ -163,11 +170,11 @@ Consulte o [guia de Time-to-Target](docs/time-to-target.md) para configurar o pa
 Após a [instalação](#-instalação), execute as verificações na raiz do repositório.
 
 ```sh
-uv run --locked --all-packages pytest
-uv run --locked ruff check
-uv run --locked ruff format --check
-uv run --locked --all-packages ty check
-uv run --locked --all-packages lint-imports --no-cache
+uv run pytest
+uv run ruff check
+uv run ruff format --check
+uv run ty check
+uv run lint-imports
 ```
 
 O [guia de desenvolvimento](docs/development.md) explica como testar um pacote, ativar os hooks do Git e gerar as distribuições dos quatro pacotes.

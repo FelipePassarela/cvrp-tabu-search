@@ -7,7 +7,7 @@ O comando `cvrp-ttt` mede quanto tempo a Busca Tabu leva para atingir o ótimo i
 ## Primeiro experimento
 
 ```sh
-uv run --locked --package cvrp-ttt cvrp-ttt benchmarks/general/A-n33-k5.vrp --runs 3 --time-limit 0.2 --output-dir results/exemplo-ttt
+uv run cvrp-ttt benchmarks/general/A-n33-k5.vrp --runs 3 --time-limit 0.2 --output-dir results/exemplo-ttt
 ```
 
 As sementes são 42, 43 e 44. No teste com prazo de 0,2 segundo por busca, o terminal mostrou o seguinte resumo.
@@ -52,7 +52,7 @@ O exemplo grava dois arquivos em `results/exemplo-ttt/`. Se algum deles já exis
 ## Execução paralela
 
 ```sh
-uv run --locked --package cvrp-ttt cvrp-ttt benchmarks/general/B-n31-k5.vrp --runs 8 --time-limit 1 --workers 4 --output-dir results/exemplo-ttt
+uv run cvrp-ttt benchmarks/general/B-n31-k5.vrp --runs 8 --time-limit 1 --workers 4 --output-dir results/exemplo-ttt
 ```
 
 O exemplo distribui oito buscas entre até quatro processos. O prazo individual começa com a construção da solução inicial e exclui a criação dos processos e a espera na fila. Para comparar tempos, mantenha o mesmo ambiente e número de processos. A disputa por CPU pode afetar os tempos e os custos obtidos.
@@ -61,7 +61,7 @@ Em terminais interativos, a barra em `stderr` avança a cada conclusão e mostra
 
 ## Gráfico pela API Python
 
-O pacote `cvrp-ttt` gera o gráfico diretamente a partir de um experimento. Salve o exemplo em um arquivo Python na raiz do projeto e execute-o com `uv run --locked --package cvrp-ttt python exemplo.py`.
+O pacote `cvrp-ttt` gera o gráfico diretamente a partir de um experimento. Salve o exemplo em um arquivo Python na raiz do projeto e execute-o com `uv run python exemplo.py`.
 
 ```python
 from pathlib import Path

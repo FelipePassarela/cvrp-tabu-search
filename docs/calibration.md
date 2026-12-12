@@ -9,7 +9,7 @@ Use `cvrp-calibration` para escolher parâmetros da Busca Tabu em uma instância
 Execute na raiz do projeto. Todos os argumentos da tabela são obrigatórios.
 
 ```sh
-uv run --locked --package cvrp-calibration cvrp-calibration benchmarks/general/A-n33-k5.vrp --seed 7 --trials 3 --max-iterations 10 20 --stagnation-limit 5 10 --tabu-tenure-min 1 4 --tabu-tenure-max 4 8
+uv run cvrp-calibration benchmarks/general/A-n33-k5.vrp --seed 7 --trials 3 --max-iterations 10 20 --stagnation-limit 5 10 --tabu-tenure-min 1 4 --tabu-tenure-max 4 8
 ```
 
 | Argumento ou opção | Exemplo | Significado |
@@ -40,7 +40,7 @@ Best configuration: --max-iterations 20 --stagnation-limit 8 --tabu-tenure-min 3
 Copie as opções de `Best configuration` para a busca e mantenha a instância e a semente originais. Cada opção agora recebe um único valor.
 
 ```sh
-uv run --locked --package cvrp-search cvrp-search benchmarks/general/A-n33-k5.vrp --seed 7 --max-iterations 20 --stagnation-limit 8 --tabu-tenure-min 3 --tabu-tenure-max 4
+uv run cvrp-search benchmarks/general/A-n33-k5.vrp --seed 7 --max-iterations 20 --stagnation-limit 8 --tabu-tenure-min 3 --tabu-tenure-max 4
 ```
 
 ```text

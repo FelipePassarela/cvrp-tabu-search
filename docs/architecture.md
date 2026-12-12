@@ -44,7 +44,9 @@ O experimento acompanha o progresso em dois níveis.
 
 ## Dependências e diagramas
 
-Cada pacote declara suas dependências em seu próprio `pyproject.toml`. O [workspace](../pyproject.toml) compartilha um [arquivo de versões](../uv.lock) e define dois contratos do Import Linter. O núcleo não pode importar as aplicações, e nenhuma aplicação pode importar outra. Para verificar os contratos após a [instalação](../README.md#-instalação), execute `uv run --locked --all-packages lint-imports --no-cache` na raiz.
+A [raiz do workspace](../pyproject.toml) lista as três aplicações em `project.dependencies` e indica em `[tool.uv.sources]` que elas fazem parte do workspace. Cada aplicação declara sua dependência de `cvrp-core` no próprio `pyproject.toml`. Assim, `uv run` na raiz prepara as três CLIs e inclui o núcleo como dependência transitiva. A raiz permanece com `package = false` e os quatro pacotes compartilham o [`uv.lock`](../uv.lock).
+
+O Import Linter verifica dois contratos. O núcleo não pode importar as aplicações, e nenhuma aplicação pode importar outra. Para verificar os contratos, execute `uv run lint-imports` na raiz.
 
 | Modelo | Visualização | Fonte editável |
 | --- | --- | --- |
