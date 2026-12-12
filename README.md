@@ -8,6 +8,7 @@ Busca Tabu para o Problema de Roteamento de Veículos Capacitados (CVRP)
 [![uv](https://img.shields.io/badge/-uv-DE5FE9?style=flat&logo=uv&logoColor=white)](https://docs.astral.sh/uv/)
 [![Ruff](https://img.shields.io/badge/-Ruff-261230?style=flat&logo=ruff)](https://docs.astral.sh/ruff/)
 [![ty](https://img.shields.io/badge/-ty-261230?style=flat)](https://docs.astral.sh/ty/)
+[![pytest na main](https://github.com/FelipePassarela/cvrp-tabu-search/actions/workflows/pytest.yml/badge.svg?branch=main)](https://github.com/FelipePassarela/cvrp-tabu-search/actions/workflows/pytest.yml)
 [![Import Linter na main](https://github.com/FelipePassarela/cvrp-tabu-search/actions/workflows/import-linter.yml/badge.svg?branch=main)](https://github.com/FelipePassarela/cvrp-tabu-search/actions/workflows/import-linter.yml)
 
 [Sobre o projeto](#-sobre-o-projeto) · [O problema](#-o-problema) · [Busca Tabu](#-busca-tabu) · [Arquitetura](#-arquitetura) · [Instalação](#-instalação) · [Execução](#-execução) · [Calibração](#-calibração) · [Time-to-Target](#-time-to-target) · [Desenvolvimento](#-desenvolvimento) · [Referências](#-referências) · [Autores](#-autores)

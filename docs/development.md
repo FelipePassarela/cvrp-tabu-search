@@ -38,7 +38,7 @@ Uma alteração na Busca Tabu pode afetar as três aplicações. Depois dos test
 | `uv run ty check` | Tipos nos quatro pacotes. |
 | `uv run lint-imports` | Independência entre aplicações e ausência de imports das aplicações pelo núcleo. |
 
-Os contratos do Import Linter ficam no [`pyproject.toml` da raiz](../pyproject.toml). O [workflow do GitHub Actions](../.github/workflows/import-linter.yml) verifica esses contratos em pull requests e pushes para `main`.
+Em pull requests e pushes para `main`, o GitHub Actions executa dois workflows independentes. O [pytest](../.github/workflows/pytest.yml) roda a suíte completa e o [Import Linter](../.github/workflows/import-linter.yml) verifica os contratos definidos no [`pyproject.toml` da raiz](../pyproject.toml).
 
 ## Hooks do Git
 
