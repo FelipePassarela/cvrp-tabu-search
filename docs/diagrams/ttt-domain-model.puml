@@ -1,4 +1,5 @@
 @startuml
+skinparam backgroundColor white
 class TimeToTargetExperiment {
     +run(instance: Instance): ExperimentResult
 }
@@ -10,7 +11,16 @@ class ExperimentConfig {
     +seeds: range
 }
 
-class ExperimentResult
+class ExperimentResult {
+    +workers: int
+}
+
+interface RunExecutor {
+    +workers: int
+    +execute(runner, instance, seeds): Iterator[RunResult]
+}
+class SequentialRunExecutor
+class ParallelRunExecutor
 
 class TimeToTargetRun {
     +tenure: TabuTenure
@@ -76,7 +86,11 @@ package cvrp_core {
 
 TimeToTargetExperiment --> "1" ExperimentConfig : config
 TimeToTargetExperiment ..> Instance : recebe uma por experimento
-TimeToTargetExperiment ..> TimeToTargetRun : executa uma vez por semente
+TimeToTargetExperiment ..> TimeToTargetRun : cria
+TimeToTargetExperiment --> RunExecutor : delega as execuções
+SequentialRunExecutor ..|> RunExecutor
+ParallelRunExecutor ..|> RunExecutor
+RunExecutor ..> TimeToTargetRun : executa uma vez por semente
 TimeToTargetExperiment ..> ExperimentResult : retorna
 ExperimentConfig --> "1" TabuTenure : tenure
 ExperimentResult --> "1" ExperimentConfig : config

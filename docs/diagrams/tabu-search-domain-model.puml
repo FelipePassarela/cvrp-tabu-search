@@ -1,4 +1,5 @@
 @startuml
+skinparam backgroundColor white
 
 object "TabuSearch" as tabu {
     solve(instance, seed=None, observer=None): SearchResult | None
@@ -52,8 +53,10 @@ object "SearchProgress" as progress {
 }
 
 object "Client" as client {
-    int demand
-    Vector2 coord
+    id: int
+    demand: int
+    coord_x: float
+    coord_y: float
 }
 object "Depot" as depot {
     id: int
@@ -80,7 +83,7 @@ smove --|> move
 remo --|> move
 invmo --|> move
 move ..> sol : altera
-neigh o-- move : cria e retorna\nadmissiveis
+neigh ..> move : gera movimentos\nviáveis
 tabu ..> move : avalia
 tabu ..> neigh : consulta
 tabu ..> candidate : seleciona por iteração

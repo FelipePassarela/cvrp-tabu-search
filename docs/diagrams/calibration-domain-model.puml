@@ -1,4 +1,5 @@
 @startuml
+skinparam backgroundColor white
 class Calibration {
     n_trials: int
     run(instance: Instance, seed: int): CalibrationResult
@@ -17,7 +18,15 @@ class CalibrationResult {
     mean_gap: float
 }
 
+class OptunaCalibrationOptimizer
+class OptunaParamSampler {
+    sample(trial): TabuSearchConfig
+}
+
 Calibration --> CalibrationOptimizer : delega a otimização
+OptunaCalibrationOptimizer ..|> CalibrationOptimizer
+OptunaCalibrationOptimizer --> OptunaParamSampler : sampler
+OptunaParamSampler ..> TabuSearchConfig : cria
 TabuSearch --> TabuSearchConfig : usa
 Calibration ..> Instance : avalia em
 Calibration ..> TabuSearch : executa com cada\nconfiguração
