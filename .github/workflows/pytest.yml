@@ -21,3 +21,6 @@ jobs:
           version: "0.8.18"
 
       - run: uv run --locked pytest
+        env:
+          # Typer forces terminal formatting on GitHub Actions, even for captured output.
+          TERM: dumb
