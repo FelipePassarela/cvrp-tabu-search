@@ -3,6 +3,7 @@ from pathlib import Path
 import seaborn as sns
 from matplotlib.axes import Axes
 from matplotlib.figure import Figure
+from matplotlib.font_manager import get_font_names
 from matplotlib.ticker import PercentFormatter
 
 from ..experiment_result import ExperimentResult
@@ -12,7 +13,7 @@ _PAPER = "#fbf4e5"
 _INK = "#42291b"
 _MUTED = "#735342"
 _TERRACOTTA = "#a7391b"
-_FONT = ["Georgia", "DejaVu Serif"]
+_FONT = "Georgia" if "Georgia" in get_font_names() else "DejaVu Serif"
 
 
 def empirical_points(result: ExperimentResult) -> list[tuple[float, float]]:
